@@ -33,7 +33,7 @@ h1,h2,header,.actions,.bar,.pages,.copy,.dialog-top,.controls,.step,.keys{displa
 header,.bar,.dialog-top{justify-content:space-between}
 header,.bar{padding-inline:6px}
 header{margin-bottom:18px}
-h1{font-size:clamp(28px,3.1vw,40px);gap:.42em;font-weight:900;letter-spacing:.015em}
+h1{font-size:clamp(28px,3.1vw,40px);gap:.42em;font-weight:900;letter-spacing:.025em}
 .mark{color:#111;background:var(--accent);border:var(--border);border-radius:.34em;display:inline-flex;align-items:center;justify-content:center;width:1.48em;height:1.35em;font-family:Arial,sans-serif;letter-spacing:-.04em;font-weight:900;box-shadow:inset 0 -3px #dc6c1640}
 sup{font-size:.62em;line-height:0;vertical-align:super}
 .mark sup{align-self:flex-start;margin-top:.52em;letter-spacing:0}
@@ -107,7 +107,7 @@ td:first-child button{width:100%;min-height:40px;font-weight:inherit;outline-off
 td:nth-child(3){overflow-wrap:anywhere;padding:5px 8px}
 td:last-child button{width:100%;display:flex;min-height:40px;font-size:18px;outline-offset:-4px}
 td:last-child svg{width:1.24em;height:1.24em}
-td.small{font-size:.83em}
+td.small{font-size:max(14px,.83em);text-wrap:balance}
 dialog{width:min(92%,470px);color:var(--ink);background:var(--shell);padding:22px;border:3px solid var(--edge);box-shadow:5px 5px var(--edge);border-radius:22px;max-height:85dvh}
 dialog::backdrop{background:#14130970}
 .dialog-top{margin-bottom:18px}
@@ -131,6 +131,27 @@ dialog p{font-size:16px;margin:10px 0}
 }
 .key:enabled:active{transform:translate(1px,3px);box-shadow:inset 0 2px #0002}
 button:enabled:active{transform:translateY(1px)}
+@media(min-width:1200px) and (min-height:900px){
+  main{width:min(84%,120vh,1240px);padding:1.65vh 0 22px}
+  header{margin-bottom:1.55vh}
+  h1{font-size:min(4.9vh,3.45vw,50px)}
+  #history,.copy{font-size:clamp(20px,2.55vh,26px)}
+  .square{width:min(5vh,52px);height:min(5vh,52px);font-size:min(2.35vh,24px)}
+  .device{--gutter:min(2.55vh,26px);--key-h:min(6.65vh,68px);border-radius:34px;box-shadow:7px 8px var(--edge)}
+  .screen{min-height:min(20vh,208px);padding-block:13px 12px;gap:4px}
+  .controls{margin-top:min(1.85vh,19px)}
+  label,h3{font-size:min(2.7vh,28px)}
+  .key{font-size:min(2.95vh,30px)}
+  #n:not(.large){font-size:min(4.2vh,42px)}
+  .bar{margin:min(4.1vh,42px) 0 min(1.6vh,16px)}
+  h2{font-size:min(3.95vh,40px)}
+  .pages{font-size:min(2.95vh,30px);gap:15px}
+  .pages .square{width:min(4.9vh,52px);height:min(4.6vh,48px)}
+  table{font-size:min(2.7vh,28px)}
+  th{height:min(5.4vh,56px)}
+  td{height:min(4.5vh,46px)}
+  td:last-child button{font-size:min(2.4vh,24px)}
+}
 @media(max-width:820px){
   main{width:94%}
   .device{border-radius:23px}
@@ -145,7 +166,7 @@ button:enabled:active{transform:translateY(1px)}
   main{width:calc(100% - 32px);padding-top:20px}
   header,.bar{padding-inline:0}
   header{margin-bottom:15px}
-  h1{font-size:clamp(20px,5.8vw,28px);gap:8px}
+  h1{font-size:clamp(20px,6vw,28px);gap:8px}
   .mark{font-size:1.12em}
   .actions{gap:4px}
   #history span{display:none}
@@ -159,7 +180,7 @@ button:enabled:active{transform:translateY(1px)}
   .screen.long #value{width:100%;max-height:155px}
   .copy{font-size:15px;min-height:36px}
   .dino{width:min(53%,190px);bottom:6%;right:3%}
-  .screen:has(.dino) .equation{margin-bottom:5px}
+  .screen:not(.long):not(.wide) .equation{margin-bottom:clamp(6px,calc(17cqw - 40px),24px)}
   #error{font-size:16px;width:100%;margin-bottom:46px}
   .controls{display:block;margin:14px 1px 5px}
   .control,.quick{padding:0;border:0;width:100%}
@@ -304,6 +325,18 @@ function format(s) {
 function preview(s) {
   return s.length > 30 ? s.slice(0,10) + '…' + s.slice(-9) : format(s);
 }
+// Preserve the grouping of long integers when a narrow column wraps.
+function showNumber(target, text) {
+  target.textContent = text;
+  if (text.length > 12 && text.length < 300 && text.includes(',')) {
+    const groups = text.split(',');
+    target.replaceChildren();
+    groups.forEach((part,i) => {
+      if (i) target.append(document.createElement('wbr'));
+      target.append(part + (i < groups.length-1 ? ',' : ''));
+    });
+  }
+}
 function label(n) { return String(n).replace('-', '−'); }
 function readExponent() {
   const s = input.value.trim().replace(/[０-９＋－]/g,c => String.fromCharCode(c.charCodeAt(0)-65248)).replace('−','-');
@@ -357,7 +390,7 @@ function renderTable(start) {
     row.insertCell().append(show);
     row.insertCell().innerHTML = '2<sup>'+label(n)+'</sup>';
     const cell = row.insertCell();
-    cell.textContent = preview(s);
+    showNumber(cell,preview(s));
     if (cell.textContent.length>14) cell.className = 'small';
     if (s.length>30) cell.title = '點選此列查看完整數值';
     const copy = document.createElement('button');
@@ -396,7 +429,7 @@ function display(n) {
   }
   el('error').textContent = '';
   raw = power(n);
-  value.textContent = format(raw);
+  showNumber(value,format(raw));
   value.scrollTop = 0;
   el('exponent').textContent = label(n);
   const size = value.textContent.length + .62*label(n).length;
