@@ -5,211 +5,206 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="輸入整數指數 n，即時查詢 2 的 n 次方，支援負次方、完整大數、千分位顯示與一鍵複製。">
 <title>2 的冪次查詢</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%236547ed'/%3E%3Ctext x='6' y='24' font-size='22' font-family='sans-serif' font-weight='bold' fill='white'%3E2%E2%81%BF%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23062413'/%3E%3Ctext x='6' y='24' font-size='22' font-family='sans-serif' font-weight='bold' fill='white'%3E2%E2%81%BF%3C/text%3E%3C/svg%3E">
 <style>
 :root{
-  color-scheme:light;
-  --ink:#1b1c36;--soft:#60657c;--faint:#71768f;--accent:#6042df;--active:#6647ea;
-  --page:#f8f9fd;--surface:#fff;--line:#e1e3ef;--rule:#ececf5;
-  --hover:#f5f3ff;--selected:#eeebff;--thead:#f3f4fa;
-  --panel:#f4f2ff;--end:#e5e2ff;--edge:#dcd7ff;--control:#ffffffdb;
-  --grid:#9785ed;--shadow:0 3px 8px #27226905;--radius:16px;
+  color-scheme:light;--page:#eef6f3;--surface:#fff;--ink:#061f10;--soft:#314a40;
+  --muted:#636e69;--line:#aec2b8;--rule:#cbd7d1;--thead:#dcebe3;--key:#e4ede8;
+  --selected:#d3fcde;--hover:#edf9f0;--green:#007719;--active:#00861a;
+  --curve:#009d22;--fill:#71ff8b;--grid:#dce6e0;--bubble:#082a17;--warning:#a12c23;
+  --space:clamp(20px,2.35vw,36px);--radius:clamp(14px,1.3vw,20px);
+  --ui:clamp(16px,1.56vw,24px);--data:clamp(16px,1.56vw,24px);
+  --small:clamp(14px,1.43vw,22px);--key-h:clamp(40px,3.39vw,52px);
   font-family:Arial,"PingFang TC","Microsoft JhengHei","Noto Sans TC","Noto Sans CJK TC",sans-serif;
 }
 :root.dark{
-  color-scheme:dark;
-  --ink:#f0f0ff;--soft:#c1c3dc;--faint:#a4a8c5;--accent:#b5a5ff;--active:#7657fa;
-  --page:#12121e;--surface:#1b1c2c;--line:#383951;--rule:#303146;
-  --hover:#302c49;--selected:#39325f;--thead:#252638;
-  --panel:#242339;--end:#342d5d;--edge:#4a426e;--control:#24243ee6;--grid:#aa99ff;
+  color-scheme:dark;--page:#0d1914;--surface:#15261e;--ink:#f0fcf5;--soft:#d8ebe1;
+  --muted:#adbfba;--line:#496458;--rule:#374f44;--thead:#233d30;--key:#294338;
+  --selected:#154c30;--hover:#1d3829;--green:#78f79a;--active:#087335;
+  --curve:#63ef94;--fill:#35b563;--grid:#304a3c;--bubble:#244b36;--warning:#ffb6b6;
 }
 *{box-sizing:border-box}
 body,h1,h2,p{margin:0}
-body{background:var(--page);color:var(--ink);line-height:1.5;font-variant-numeric:tabular-nums}
+body{background:var(--page);color:var(--ink);line-height:1.45;font-variant-numeric:tabular-nums}
 button,input,textarea{font:inherit;color:inherit}
-button{cursor:pointer;border:none;background:none;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:9px;touch-action:manipulation}
-button:disabled{opacity:.38;cursor:default}
-button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex="0"]:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button{cursor:pointer;border:none;background:none;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:.55em;border-radius:9px;touch-action:manipulation}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex="0"]:focus-visible{outline:3px solid var(--green);outline-offset:2px}
 svg{display:block}
-.i{width:20px;height:20px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.i{width:1.2em;height:1.2em;stroke:currentColor;stroke-width:1.85;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
 [hidden]{display:none!important}
-.wrap{width:min(1060px,91%);margin:auto}
-header{background:var(--surface);border-bottom:1px solid var(--line)}
-header .wrap, .tools, .controls, .shortcuts, .bar, .switch, .pager, .meta, .dlghead{display:flex;align-items:center}
-header .wrap,.bar,.dlghead{justify-content:space-between}
-header .wrap{min-height:78px}
-h1,h2{display:flex;align-items:center;gap:12px;font-weight:700}
-h1{font-size:23px;letter-spacing:.02em}
-.logo{width:39px;height:42px}
-.tools{gap:16px;color:var(--soft)}
-.tools:before{content:"";width:1px;height:20px;background:var(--line);order:1}
-#theme{order:2}
-#help{font-size:15px;min-height:40px;padding:0 5px}
-.icon{width:40px;height:40px;color:var(--soft);flex:none}
-.icon .i{width:21px;height:21px}
+.wrap{width:min(90%,1384px);margin:auto}
+header .wrap,.tools,.shortcuts,.field,.step,.bar,.switch,.pager,.meta,.dlghead,.formula,h1,h2{display:flex;align-items:center}
+header .wrap,.bar,.dlghead,.field,.step,.shortcuts{justify-content:space-between}
+header{background:var(--surface)}
+header .wrap{height:clamp(64px,5vw,77px);padding-inline:.5%}
+h1,h2{gap:.6em;line-height:1.25;font-weight:750}
+h1{font-size:clamp(23px,2.55vw,39px)}
+.logo{background:#062413;color:white;font-size:.96em;width:1.46em;height:1.46em;display:inline-flex;align-items:center;justify-content:center;border-radius:.26em;line-height:1}
+.logo sup{align-self:flex-start;margin-top:.22em}
+sup{font-size:.58em;line-height:1.1}
+.tools{gap:1em;font-size:var(--ui);font-weight:600}
+.tools:before{content:"";width:1px;height:1.5em;background:var(--line);order:1}
+#help{min-height:42px;padding:0 6px}
+#theme{order:2;color:var(--ink)}
+#theme .moon{fill:currentColor;stroke-width:1}
+.tools .i{width:1.5em;height:1.5em}
+.icon{width:max(40px,1.95em);height:max(40px,1.8em);color:var(--muted);flex:none}
 .dark .moon,html:not(.dark) .sun{display:none}
-main{padding:34px 0 56px}
-.hero{
-  position:relative;isolation:isolate;overflow:hidden;
-  border-radius:22px;border:1px solid var(--edge);
-  background:linear-gradient(113deg,var(--panel) 24%,var(--end));
-  padding:40px 4.3% 42px;box-shadow:var(--shadow)
-}
-.art{position:absolute;right:0;top:50%;transform:translateY(-50%);height:auto;width:44%;z-index:-1;pointer-events:none}
-.formula{display:flex;align-items:center;gap:20px;font-size:clamp(52px,5.6vw,78px);line-height:1.12;letter-spacing:-.045em;font-weight:700;min-height:104px}
+main{padding:clamp(18px,1.5vw,23px) 0 28px}
+.hero,.tables{border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.hero{display:grid;grid-template-columns:41% 59%;padding:clamp(16px,1.37vw,21px) 0}
+.calculator{min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:clamp(18px,2vw,30px);padding:clamp(10px,1.35vw,21px) var(--space);border-right:1px solid var(--rule)}
+.formula{gap:.19em;font-size:min(5.5vw,84px);line-height:1.12;letter-spacing:-.035em;font-weight:700;min-height:min(6.9vw,106px)}
 .power{display:flex;align-items:flex-start;white-space:nowrap}
-sup{font-size:.52em;line-height:1.15;letter-spacing:0}
-.power sup{margin-left:4px;font-weight:600;letter-spacing:-.03em}
-.eq{font-weight:400;color:var(--soft);font-size:.72em}
-#answer{color:var(--accent);overflow-wrap:anywhere;min-width:0;max-height:210px;overflow:auto;scrollbar-width:thin;line-height:1.25;letter-spacing:-.035em}
-#copy{color:var(--accent);background:var(--control);border:1px solid var(--edge);width:44px;height:44px;border-radius:12px;box-shadow:var(--shadow)}
-.controls{gap:14px;margin-top:30px;flex-wrap:wrap}
-.field{display:flex;gap:14px;align-items:center}
-label{font-weight:600;font-size:16px}
-.step{display:flex;align-items:center;background:var(--surface);border:1px solid var(--edge);box-shadow:0 2px 4px #4531880b;border-radius:12px;padding:3px}
-.step button{width:41px;height:41px;color:var(--accent)}
-.step input{font-size:20px;font-weight:600;width:76px;padding:0;text-align:center;border:0;background:none;min-height:35px;border-radius:5px}
-.step:focus-within{border-color:var(--accent)}
-.step:has([aria-invalid=true]){border-color:#ca3d57}
-.shortcuts{gap:8px}
-.shortcuts:before{content:"";height:24px;width:1px;background:var(--edge);margin:0 9px 0 3px}
-.shortcuts button{font-size:15px;border-radius:10px;border:1px solid var(--edge);font-weight:600;min-width:43px;height:39px;background:var(--control);color:var(--soft)}
-.shortcuts button[aria-pressed=true],#group[aria-checked=true] .track{background:var(--active);color:white;border-color:var(--active)}
-.hero.medium .formula{font-size:clamp(38px,4.5vw,60px)}
-.hero.long .art,.hero.medium .art{opacity:0}
-.hero.long .formula{font-size:clamp(24px,3vw,40px);gap:14px}
-.hero.long #answer{letter-spacing:0;font-size:clamp(17px,2.1vw,28px);font-family:Consolas,"Liberation Mono",monospace;line-height:1.5}
-#error{font-size:16px;letter-spacing:0;color:var(--soft);line-height:1.6}
-.bar{margin:34px 0 17px;gap:15px;flex-wrap:wrap}
-h2{font-size:21px;gap:10px}
-h2 .i{color:var(--accent);width:23px;height:23px}
-.meta{gap:22px}
-.switch{color:var(--soft);font-size:14px;gap:9px;height:40px}
-.track{border-radius:20px;width:36px;height:21px;padding:3px;background:var(--faint)}
-.track:before{content:"";display:block;background:white;border-radius:50%;width:15px;height:15px;box-shadow:0 1px 3px #15123733}
-[aria-checked=true] .track:before{transform:translateX(15px)}
-.pager{background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:1px;box-shadow:var(--shadow)}
-.pager .icon{width:37px;height:36px}
-.pager .i{width:18px;height:18px}
-#range{font-size:15px;font-weight:600;min-width:86px;text-align:center;padding:0 6px}
-.tables{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:start}
-.sheet{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);background:var(--surface)}
-table{border-spacing:0;width:100%;table-layout:fixed;text-align:right}
-th:first-child{width:24%;text-align:center}
-th:last-child{width:68px}
-th{height:46px;background:var(--thead);color:var(--soft);font-size:14px;font-weight:600}
-th sup{font-size:.73em}
+.power sup{letter-spacing:-.03em;margin-left:2px}
+.eq{font-size:.88em}
+#answer{color:var(--green);overflow-wrap:anywhere;min-width:0;max-height:155px;overflow:auto;scrollbar-width:thin;letter-spacing:-.03em}
+#copy{font-size:clamp(23px,2.45vw,38px);width:max(40px,1.4em);height:max(40px,1.4em)}
+.medium .formula{font-size:min(3.75vw,57px)}
+.long .formula{display:grid;grid-template-columns:auto 1fr auto;font-size:clamp(23px,2.2vw,34px);row-gap:4px}
+.long #copy{grid-column:3;grid-row:1;font-size:22px}
+.long #answer{grid-area:2 / 1 / 3 / -1;letter-spacing:0;font-size:clamp(17px,1.55vw,24px);font-family:Consolas,"Liberation Mono",monospace;line-height:1.4}
+#error{font-size:clamp(15px,1.25vw,19px);letter-spacing:0;color:var(--warning);line-height:1.55}
+.controls{display:grid;gap:var(--space)}
+.field{gap:5%;padding-inline:1%}
+label{font-weight:650;font-size:clamp(18px,2vw,31px);white-space:nowrap}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:11px;flex:1;overflow:hidden;min-width:0}
+.step button{width:21%;min-width:42px;height:clamp(46px,4.18vw,64px);background:var(--key);font-size:clamp(21px,2.05vw,31px)}
+.step .i{stroke-width:2.4}
+#minus{border-right:1px solid var(--line);border-radius:0}
+#plus{border-left:1px solid var(--line);border-radius:0}
+.step input{font-size:clamp(23px,2.55vw,39px);font-weight:650;flex:1;min-width:0;padding:0;text-align:center;border:0;background:none}
+.step:focus-within{outline:2px solid var(--green);outline-offset:1px}
+.step :focus-visible{outline-offset:-4px}
+.step:has([aria-invalid=true]){border-color:var(--warning)}
+.shortcuts{gap:clamp(5px,.55vw,9px)}
+.shortcuts button{font-size:var(--ui);border-radius:9px;font-weight:600;flex:1;height:var(--key-h);background:var(--key)}
+.shortcuts button[aria-pressed=true],#group[aria-checked=true] .track{background:var(--active);color:white}
+.chart{min-width:0;margin:0 var(--space);position:relative;min-height:clamp(238px,22vw,338px);align-self:stretch}
+.plot{position:absolute;inset:12% 0 11%}
+.plot svg{width:100%;height:100%;overflow:visible}
+.node{position:absolute;transform:translateX(-50%);top:0;bottom:0;border-radius:5px;font-size:var(--small);font-weight:600}
+.node .point{position:absolute;top:var(--y);left:50%;width:.8em;aspect-ratio:1;transform:translate(-50%,-50%);border:clamp(2px,.19vw,3px) solid var(--green);border-radius:50%;background:var(--surface)}
+.node[aria-pressed=true] .point,.node:focus-visible .point{background:var(--green);width:1em;box-shadow:0 0 0 .44em color-mix(in srgb,var(--curve) 13%,transparent)}
+.axis{position:absolute;top:calc(100% + .32em);display:flex;line-height:1;white-space:nowrap}
+.axis sup{font-size:.69em}
+.tip{position:absolute;background:var(--bubble);color:white;font-size:var(--small);font-weight:650;border-radius:9px;line-height:1.12;padding:.26em .7em;white-space:nowrap;pointer-events:none;transform:translateY(-100%);z-index:1}
+.tip:after{content:"";position:absolute;top:98%;left:var(--pointer);transform:translateX(-50%);border:solid transparent .46em;border-top-color:var(--bubble)}
+.bar{margin:clamp(22px,2.1vw,32px) .45% clamp(14px,1.22vw,19px);gap:12px;flex-wrap:wrap}
+h2{font-size:clamp(21px,2.4vw,37px)}
+h2 .i{color:var(--green);width:1.14em;height:1.14em}
+.meta{gap:var(--space);font-size:var(--ui);font-weight:600}
+.switch{gap:.63em;min-height:40px}
+.track{border-radius:2em;width:2.45em;height:1.43em;padding:.17em;background:var(--muted)}
+.track:before{content:"";display:block;background:white;border-radius:50%;width:1.09em;height:1.09em;box-shadow:0 1px 3px #15123733}
+[aria-checked=true] .track:before{transform:translateX(1.02em)}
+.pager{background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.pager .icon{color:var(--ink);width:max(42px,2.3em);height:max(38px,2em)}
+.pager .i{width:.88em;height:.88em;stroke-width:3}
+#range{min-width:4.2em;text-align:center;padding:0 5px;font-size:.94em}
+.tables{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:hidden;font-size:var(--data)}
+.sheet+.sheet{border-left:1px solid var(--line)}
+.sheet:only-child{grid-column:1/-1}
+table{border-spacing:0;width:100%;table-layout:fixed;text-align:center}
+th:first-child{width:29%}
+th:last-child{width:16%}
+th{height:clamp(43px,3.46vw,53px);background:var(--thead);font-size:var(--ui);font-weight:650}
+th sup{font-size:.7em}
 td,th{padding:0}
-td{height:52px;border-top:1px solid var(--rule);font-size:17px;position:relative}
-td:first-child{text-align:center;color:var(--soft)}
-td:nth-child(2){font-family:Consolas,"Liberation Mono",monospace;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.01em}
-td:last-child{text-align:center;line-height:0}
-tr[data-n]{cursor:pointer;position:relative}
+td{height:clamp(42px,2.93vw,45px);border-top:1px solid var(--rule);position:relative}
+td:nth-child(2){text-align:right;font-family:Consolas,"Liberation Mono",monospace;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+td:last-child{line-height:0}
+tr[data-n]{cursor:pointer}
 tr.current{background:var(--selected)}
-tr.current td{color:var(--accent);font-weight:bold}
-.current td:first-child{box-shadow:inset 4px 0 var(--active)}
-.pick{width:100%;height:48px}
+tr.current td{color:var(--ink);font-weight:700}
+.pick{width:100%;height:40px}
 .pick:focus-visible{outline-offset:-4px}
-td .icon{color:var(--faint)}
-td .icon .i{width:17px;height:17px}
-.current .icon{color:var(--accent)}
-.hint{text-align:center;font-size:14px;color:var(--soft);margin:21px 0 0}
+td .icon .i{width:1em;height:1em}
+.hint{text-align:center;font-size:14px;color:var(--soft);margin:24px 0 0}
 dialog{background:var(--surface);color:var(--ink);width:min(430px,92%);border:1px solid var(--line);border-radius:20px;padding:22px 26px 28px}
 dialog::backdrop{background:#17133260}
 dialog p{margin-top:14px;line-height:1.75}
 textarea{width:100%;margin-top:15px;resize:vertical;background:var(--page);border:1px solid var(--line);border-radius:9px;padding:10px}
-#toast{position:fixed;bottom:32px;left:50%;transform:translateX(-50%);padding:10px 20px;color:var(--surface);background:var(--ink);box-shadow:var(--shadow);border-radius:12px;pointer-events:none;font-size:15px}
+#toast{position:fixed;bottom:32px;left:50%;transform:translateX(-50%);padding:10px 20px;color:var(--surface);background:var(--ink);box-shadow:0 6px 30px #05190f20;border-radius:12px;pointer-events:none;font-size:15px}
 #toast:empty{display:none}
 @media(hover:hover){
-  button:not(:disabled):hover{color:var(--accent);background:var(--hover)}
-  .shortcuts button:hover,#copy:hover{border-color:var(--accent)}
+  button:not(:disabled,.switch,.pick,.node):hover{color:var(--green);background:var(--hover)}
   tr[data-n]:not(.current):hover{background:var(--hover)}
-  .pick:hover,.switch:hover{background:transparent!important}
+  .node:hover .point{background:var(--green)}
 }
-@media(prefers-reduced-motion:no-preference){.track:before{transition:transform .15s}button:active:not(:disabled){transform:scale(.96)}}
-@media(max-width:1050px){
-  .hero{padding:30px 3.5% 34px}
-  .art{width:40%;right:-2%}
-  .controls{gap:10px;margin-top:22px}
-  .shortcuts{gap:5px}
-  .shortcuts:before{display:none}
-  .shortcuts button{min-width:39px}
-  .field{gap:9px}
-  .step input{width:68px;font-size:18px}
-  .step button{width:36px}
-  .tables{gap:16px}
-  th:last-child{width:53px}
-  td{font-size:16px}
+@media(prefers-reduced-motion:no-preference){
+  .track:before{transition:transform .15s}
+  .point{transition:box-shadow .12s,background-color .12s}
+  .shortcuts button:active,.icon:active{transform:scale(.96)}
 }
-@media(max-width:900px){
-  .art{right:-3%;width:44%;top:43%}
-  .controls{align-items:flex-start;flex-direction:column;gap:13px;margin-top:15px}
-  .shortcuts{gap:8px}
-  .shortcuts button{min-width:43px}
-  .formula{min-height:79px;gap:14px}
+@media(max-width:1100px){
+  .wrap{width:94%}
+  .hero{grid-template-columns:44% 56%}
+  .formula{font-size:6vw}
+  .medium .formula{font-size:4vw}
+  .chart{min-height:222px}
+  .tip{font-size:15px}
 }
-@media(max-width:700px){
-  .wrap{width:92%}
-  header .wrap{min-height:65px}
-  h1{font-size:19px;gap:8px}
-  .logo{width:32px;height:34px}
-  .tools{gap:6px}
+@media(max-width:850px){
+  :root{--space:16px}
+  .hero{grid-template-columns:46% 54%}
+  .formula{gap:.15em}
+  .step input{font-size:20px}
+  .chart{min-height:205px}
+  .axis{font-size:13px}
+  .shortcuts button{border-radius:7px}
+}
+@media(max-width:740px){
+  :root{--space:18px;--ui:16px;--data:17px}
+  header .wrap{height:62px;padding:0}
+  h1{font-size:20px;gap:9px}
+  .logo{font-size:21px}
+  .tools{gap:4px}
+  .tools .i{width:22px;height:22px}
   #help span,.tools:before{display:none}
-  #help{width:38px}
-  main{padding:19px 0 35px}
-  .hero{padding:22px 5% 23px;border-radius:18px}
-  .art{width:47%;top:29%;right:-4%}
-  .formula{gap:10px;font-size:clamp(35px,8vw,52px);min-height:89px}
-  #copy{width:36px;height:36px;border-radius:10px}
-  #copy .i{width:18px;height:18px}
-  .field,.step,.shortcuts{width:100%}
-  .step{justify-content:space-between;flex:1}
-  .step button{width:44px}
-  .step input{width:40%}
-  .field{gap:18px}
+  #help{width:40px}
+  .wrap{width:92%;max-width:560px}
+  main{padding:15px 0 30px}
+  .hero{display:block;padding:16px var(--space) 20px}
+  .calculator{padding:0 0 18px;border-right:0;border-bottom:1px solid var(--rule);gap:14px}
+  .formula{font-size:clamp(40px,12vw,62px);min-height:68px;justify-content:center;gap:.2em}
+  .medium .formula{font-size:clamp(26px,8vw,45px)}
+  .long .formula{row-gap:6px}
+  .field{padding:0;gap:18px}
+  .step input{font-size:23px}
+  .controls{gap:12px}
   .shortcuts{gap:6px}
-  .shortcuts button{flex:1;min-width:0;height:41px}
-  .bar{margin:25px 0 13px;gap:12px}
+  .chart{margin:14px 0 0;height:clamp(168px,45vw,220px);min-height:0}
+  .plot{inset:17% 0 12%}
+  .tip{font-size:14px;border-radius:6px}
+  .axis{top:calc(100% + 8px);font-size:14px}
+  .bar{margin:20px 0 12px;display:grid;grid-template-columns:1fr auto;gap:8px}
+  h2{font-size:19px;gap:8px}
   .meta{display:contents}
-  .bar h2{font-size:18px;gap:7px}
-  .bar h2 .i{width:20px}
-  .tables{display:block}
-  .sheet+.sheet{margin-top:-1px;border-top-left-radius:0;border-top-right-radius:0}
-  .sheet:has(+.sheet:not([hidden])){border-bottom-left-radius:0;border-bottom-right-radius:0}
-  .sheet+.sheet thead{visibility:collapse}
-  td{height:49px}
-  .hero.long .formula{display:grid;grid-template-columns:auto 1fr auto;gap:8px}
-  .long #copy{grid-column:3;grid-row:1}
-  .long #answer{grid-area:2 / 1 / 3 / -1;max-height:160px}
-  .hero.medium .formula{font-size:clamp(24px,5.9vw,39px);gap:7px}
-}
-@media(max-width:510px){
-  .bar{display:grid;grid-template-columns:1fr auto}
-  .switch{justify-self:end}
+  .switch{justify-self:end;font-size:15px}
   .pager{grid-column:1/-1;justify-content:space-between}
-  .pager .icon{width:48px;height:38px}
-  .art{width:41%;top:23%;right:-5%}
-  .formula{gap:7px;font-size:clamp(30px,8.7vw,43px)}
-  .power sup{margin-left:2px}
-  .hero.medium .formula{font-size:clamp(23px,7vw,34px)}
+  .pager .icon{width:52px;height:39px}
+  .tables{display:block}
+  .sheet+.sheet{border:none}
+  .sheet+.sheet thead{visibility:collapse}
+  td{height:46px}
+  td .icon .i{width:18px;height:18px}
   .hint{font-size:13px}
 }
 @media(max-width:360px){
-  .art{display:none}
-  .step input{width:66px}
-  .hero{padding-inline:4%}
-  .formula{font-size:37px}
+  :root{--space:13px}
+  .step input{font-size:19px}
+  .shortcuts{gap:4px}
+  .shortcuts button{font-size:15px}
+  .axis{font-size:12px}
+  .field{gap:10px}
 }
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
 <defs>
-  <symbol id="cube" viewBox="0 0 100 108">
-    <path d="M50 1 99 26 50 51 1 26Z" fill="#9e88ff"/>
-    <path d="M1 26 50 51V107L1 81Z" fill="#7658f1"/>
-    <path d="M50 51 99 26V81L50 107Z" fill="#5130d7"/>
-  </symbol>
   <symbol id="duplicate" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15.5 5V4.5A2.5 2.5 0 0 0 13 2H5a3 3 0 0 0-3 3v8a2.5 2.5 0 0 0 2.5 2.5H5"/></symbol>
   <symbol id="arrow" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
   <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
@@ -217,12 +212,7 @@ textarea{width:100%;margin-top:15px;resize:vertical;background:var(--page);borde
 </svg>
 <header>
   <div class="wrap">
-    <h1><svg class="logo" viewBox="0 0 106 112" aria-hidden="true">
-      <use href="#cube" x="1" y="42" width="50" height="54"/>
-      <use href="#cube" x="55" y="42" width="50" height="54"/>
-      <use href="#cube" x="28" y="0" width="50" height="54"/>
-      <use href="#cube" x="28" y="56" width="50" height="54"/>
-    </svg>2 的冪次查詢</h1>
+    <h1><span class="logo" aria-hidden="true">2<sup>n</sup></span>2 的冪次查詢</h1>
     <div class="tools">
       <button id="help" aria-label="使用說明" aria-haspopup="dialog"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9a2.8 2.8 0 1 1 4.4 2.5c-1.2.8-1.7 1.1-1.7 2.2M12 17v.1"/></svg><span>使用說明</span></button>
       <button class="icon" id="theme" aria-label="深色模式" aria-pressed="false">
@@ -234,72 +224,48 @@ textarea{width:100%;margin-top:15px;resize:vertical;background:var(--page);borde
 </header>
 <main class="wrap">
   <section class="hero" aria-label="計算 2 的 n 次方">
-    <svg class="art" viewBox="0 0 460 300" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <pattern id="grid" width="104" height="52" patternUnits="userSpaceOnUse">
-          <path d="M0 0 104 52M0 52 104 0" stroke="var(--grid)" stroke-width="1" opacity=".32"/>
-        </pattern>
-        <linearGradient id="fade"><stop stop-color="white" stop-opacity="0"/><stop offset=".48" stop-color="white"/></linearGradient>
-        <mask id="veil"><rect width="460" height="300" fill="url(#fade)"/></mask>
-        <linearGradient id="top" x2=".85" y2=".8"><stop stop-color="#ffffff"/><stop offset=".47" stop-color="#ded8ff"/><stop offset="1" stop-color="#ae9dff"/></linearGradient>
-        <linearGradient id="left" x2=".85" y2=".8"><stop stop-color="#b09aff"/><stop offset=".54" stop-color="#9777ff"/><stop offset="1" stop-color="#7450f6"/></linearGradient>
-        <linearGradient id="right" x2=".45" y2="1"><stop stop-color="#9476ff"/><stop offset=".52" stop-color="#6942ef"/><stop offset="1" stop-color="#4525cf"/></linearGradient>
-        <linearGradient id="gloss" x2=".2" y2="1"><stop stop-color="white" stop-opacity=".7"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
-        <radialGradient id="shadow"><stop stop-color="#5535d4" stop-opacity=".46"/><stop offset="1" stop-color="#6645e0" stop-opacity="0"/></radialGradient>
-        <g id="block" stroke-linejoin="round">
-          <path d="M0 0 50 25 50 80 0 105-50 80-50 25Z" fill="#8d74ff" stroke="#fcfaff" stroke-width="3.5"/>
-          <path d="M0 0 50 25 0 50-50 25Z" fill="url(#top)"/>
-          <path d="M-50 25 0 50V105L-50 80Z" fill="url(#left)"/>
-          <path d="M50 25 0 50V105L50 80Z" fill="url(#right)"/>
-          <path d="M-50 25 0 50 50 25M0 50V105" fill="none" stroke="url(#gloss)" stroke-width="2"/>
-          <path d="M-47 77V30L-3 52" fill="none" stroke="url(#gloss)" stroke-width="1.5" opacity=".58"/>
-        </g>
-        <path id="cross" d="M-4 0H4M0-4V4" stroke="var(--grid)" stroke-width="1.5" stroke-linecap="round"/>
-      </defs>
-      <rect width="460" height="300" fill="url(#grid)" mask="url(#veil)"/>
-      <g fill="none" stroke="var(--grid)" stroke-dasharray="4 5" stroke-width="1.3" opacity=".75">
-        <path d="M90 164 245 242 404 162M144 88V198L247 250 349 198V72"/>
-        <path d="M98 110V168M385 93V152M369 191V235L327 256"/>
-      </g>
-      <ellipse cx="248" cy="215" rx="151" ry="62" fill="url(#shadow)"/>
-      <use href="#block" x="246" y="91"/>
-      <use href="#block" x="194" y="117"/>
-      <use href="#block" x="298" y="117"/>
-      <use href="#block" x="246" y="143"/>
-      <use href="#block" x="246" y="33"/>
-      <use href="#block" x="194" y="59"/>
-      <use href="#block" x="246" y="85"/>
-      <use href="#block" transform="translate(315 37)"/>
-      <use href="#block" transform="translate(98 81) scale(.36)" opacity=".72"/>
-      <use href="#block" transform="translate(369 173) scale(.42)" opacity=".83"/>
-      <use href="#block" transform="translate(151 208) scale(.22)" opacity=".64"/>
-      <use href="#block" transform="translate(402 90) scale(.19)" opacity=".58"/>
-      <use href="#cross" x="143" y="51"/><use href="#cross" x="110" y="202"/>
-      <use href="#cross" x="326" y="228"/><use href="#cross" x="391" y="62"/>
-      <use href="#cross" x="62" y="141"/>
-    </svg>
-    <div class="formula">
-      <span class="power">2<sup id="exp">10</sup></span>
-      <span class="eq">=</span>
-      <output id="answer" for="n">1,024</output>
-      <button id="copy" class="icon" aria-label="複製結果" title="複製完整數值（不含逗號）"><svg class="i" aria-hidden="true"><use href="#duplicate"/></svg></button>
-      <span id="error" role="alert" hidden></span>
-    </div>
-    <div class="controls">
-      <div class="field">
-        <label for="n">指數 n</label>
-        <div class="step">
-          <button id="minus" aria-label="指數減一"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
-          <input id="n" value="10" type="text" autocomplete="off" spellcheck="false" aria-describedby="error" enterkeyhint="done">
-          <button id="plus" aria-label="指數加一"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
-        </div>
+    <div class="calculator">
+      <div class="formula">
+        <span class="power">2<sup id="exp">10</sup></span>
+        <span class="eq">=</span>
+        <output id="answer" for="n">1,024</output>
+        <button id="copy" class="icon" aria-label="複製結果" title="複製完整數值（不含逗號）"><svg class="i" aria-hidden="true"><use href="#duplicate"/></svg></button>
+        <span id="error" role="alert" hidden></span>
       </div>
-      <div class="shortcuts" role="group" aria-label="常用指數"></div>
+      <div class="controls">
+        <div class="field">
+          <label for="n">指數 n</label>
+          <div class="step">
+            <button id="minus" aria-label="指數減一"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+            <input id="n" value="10" type="text" autocomplete="off" spellcheck="false" aria-describedby="error" enterkeyhint="done">
+            <button id="plus" aria-label="指數加一"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+          </div>
+        </div>
+        <div class="shortcuts" role="group" aria-label="常用指數"></div>
+      </div>
+    </div>
+    <div class="chart" role="group" aria-label="相鄰冪次的倍增曲線，點選資料點可查詢">
+      <div class="plot">
+        <svg viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="area" x1="0" y1="0" x2="0" y2="1">
+              <stop stop-color="var(--fill)" stop-opacity=".36"/>
+              <stop offset="1" stop-color="var(--fill)" stop-opacity=".14"/>
+            </linearGradient>
+          </defs>
+          <path id="grid" stroke="var(--grid)" fill="none" vector-effect="non-scaling-stroke"/>
+          <path id="areaPath" fill="url(#area)"/>
+          <path id="curve" fill="none" stroke="var(--curve)" stroke-width="3.5" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+          <path stroke="var(--line)" d="M0 300H1000" vector-effect="non-scaling-stroke"/>
+        </svg>
+        <div class="nodes"></div>
+        <div class="tip" aria-hidden="true"></div>
+      </div>
     </div>
   </section>
   <section aria-labelledby="ref">
     <div class="bar">
-      <h2 id="ref"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2.5"/><path d="M3 9h18M3 15h18M10 9v12"/></svg>冪次對照表</h2>
+      <h2 id="ref"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2.5"/><path d="M3 9h18M3 15h18M10 3v18"/></svg>冪次對照表</h2>
       <div class="meta">
         <button class="switch" id="group" role="switch" aria-checked="true">千分位<span class="track"></span></button>
         <div class="pager">
@@ -319,7 +285,8 @@ textarea{width:100%;margin-top:15px;resize:vertical;background:var(--page);borde
   <div class="dlghead"><h2 id="title">使用說明</h2><button class="icon" aria-label="關閉"><svg class="i" aria-hidden="true"><use href="#close"/></svg></button></div>
   <p>在「指數 n」輸入 −10,000 到 10,000 的整數，或按常用指數快速查詢。按 Esc 可回到 2¹⁰。</p>
   <p>使用 ＋、− 或輸入框內的上下方向鍵調整指數。指數每加 1，結果就乘以 2。每減 1，結果就除以 2。例如 2⁻³ = 1/8 = 0.125。</p>
-  <p>對照表每次列出 16 個指數，左右箭頭可翻頁。過長的數值會省略中間部分，點選該列即可查看完整結果。</p>
+  <p>點選曲線上的圓點或下方的冪次即可查詢。每張圖以最高點為基準，指數每增加 1，高度就加倍。「≈」表示圖中顯示的是近似值，主算式和複製結果仍保留所有位數。</p>
+  <p>對照表每頁最多列出 16 個指數，左右箭頭可翻頁。過長的數值會省略中間部分，點選該列即可查看完整結果。</p>
   <p>按複製圖示可取得不含逗號的完整數值。</p>
 </dialog>
 <dialog id="manual" aria-labelledby="manual-title">
@@ -332,8 +299,6 @@ textarea{width:100%;margin-top:15px;resize:vertical;background:var(--page);borde
 const $ = selector => document.querySelector(selector);
 const field = $('#n'), hero = $('.hero'), answer = $('#answer');
 const limit = 10000, pageSize = 16;
-const narrow = matchMedia('(max-width:700px)');
-const small = matchMedia('(max-width:510px)');
 const shortLine = matchMedia('(max-width:1050px)');
 let current = 10, start = 0, grouped = true, toastTimer;
 
@@ -366,9 +331,92 @@ async function copyValue(raw) {
     area.select();
   }
 }
+const plot = $('.plot');
+let chartEnd = current;
+
+// Use a local linear scale. Ratios never overflow even at n = ±10000.
+function heightRatio(offset) {
+  return (6/7) * 2 ** offset;
+}
+function compact(n) {
+  const raw = value(n), shown = format(raw);
+  if (shown.length <= 10) return shown;
+  const digits = raw.replace('.', '');
+  const first = digits.search(/[1-9]/);
+  const exponent = (raw.includes('.') ? raw.indexOf('.') : raw.length) - first - 1;
+  const mantissa = Number(digits[first] + '.' + digits.slice(first+1,first+7));
+  return '≈ ' + (mantissa.toFixed(3) === '10.000' ? '1 × 10' + toSuper(exponent+1) :
+    mantissa.toFixed(3) + ' × 10' + toSuper(exponent));
+}
+function toSuper(n) {
+  return String(n).replace(/[-0-9]/g, c => c === '-' ? '⁻' : '⁰¹²³⁴⁵⁶⁷⁸⁹'[c]);
+}
+function showTip(node) {
+  const tip = $('.tip');
+  tip.textContent = node.dataset.value;
+  const x = node.offsetLeft;
+  const left = Math.max(-4,Math.min(x - tip.offsetWidth/2,plot.clientWidth - tip.offsetWidth+4));
+  tip.style.left = left+'px';
+  tip.style.setProperty('--pointer',(x-left)+'px');
+  tip.style.top = (node.querySelector('.point').offsetTop - Math.min(37,plot.clientHeight*.23))+'px';
+}
+function restoreTip() {
+  const node = $('.node[aria-pressed=true]');
+  if (node) showTip(node);
+}
+function renderChart() {
+  const chart = $('.chart');
+  chart.style.visibility = current === null ? 'hidden' : 'visible';
+  if (current === null) return;
+  const w = plot.clientWidth;
+  const wideLabel = Math.abs(current) >= 994 || current <= -94;
+  const count = Math.max(3, Math.min(7, Math.floor(w/(wideLabel ? 63 : 39))));
+  const steps = count-1;
+  chartEnd = Math.max(-limit+steps, Math.min(chartEnd,current+steps), current);
+  const startN = chartEnd - steps;
+  const left = (wideLabel ? 31 : 22)/w;
+  const right = Math.min(50,w*.1)/w;
+  const dx = (1-left-right)/steps;
+  const xpos = i => left+i*dx;
+  const ypos = i => 1-heightRatio(i-steps);
+  let grid = '', curve = '';
+  for (let j=0;j<=7;j++) grid += 'M0 '+(j*300/7)+'h1000';
+  // Sample the continuous function, with an exact vertex at each integer.
+  for (let j=0;j<=steps*24;j++) {
+    curve += (j===0?'M':'L')+(1000*xpos(j/24)).toFixed(3)+' '+(300*ypos(j/24)).toFixed(3);
+  }
+  $('#curve').setAttribute('d',curve);
+  $('#areaPath').setAttribute('d',curve+'V300H'+(1000*left)+'Z');
+  const buttons = document.createDocumentFragment();
+  for (let i=0; i<count; i++) {
+    const n = startN+i, x = xpos(i);
+    grid += 'M'+(1000*x)+' 0v300';
+    const node = document.createElement('button');
+    node.className = 'node';
+    node.dataset.value = compact(n);
+    node.setAttribute('aria-label','曲線上 2 的 '+n+' 次方，'+node.dataset.value);
+    node.setAttribute('aria-pressed',String(n===current));
+    node.style.left = x*100+'%';
+    node.style.width = Math.min(dx,2*x,2*(1-x))*100+'%';
+    node.style.setProperty('--y',ypos(i)*100+'%');
+    node.innerHTML = '<span class="point"></span><span class="axis">2<sup>'+signed(n)+'</sup></span>';
+    node.onpointerenter = node.onfocus = () => showTip(node);
+    node.onpointerleave = node.onblur = restoreTip;
+    node.onclick = event => {
+      choose(n,true,true);
+      if (event.detail === 0) $('.node[aria-pressed=true]').focus({preventScroll:true});
+    };
+    buttons.append(node);
+  }
+  $('#grid').setAttribute('d',grid);
+  $('.nodes').replaceChildren(buttons);
+  restoreTip();
+}
+new ResizeObserver(renderChart).observe(plot);
+
 function renderRows() {
   const end = Math.min(limit,start + pageSize - 1);
-  $('#range').textContent = signed(start) + ' – ' + signed(end);
+  $('#range').textContent = start === end ? signed(start) : signed(start) + ' – ' + signed(end);
   $('#prev').disabled = start <= -limit;
   $('#next').disabled = end === limit;
   const tables = document.createDocumentFragment();
@@ -390,10 +438,11 @@ function renderRows() {
       }
       row.insertCell().append(pick);
       const raw = value(n), shown = format(raw);
-      const size = shortLine.matches ? 14 : 23;
+      const size = shortLine.matches ? 14 : 21;
       row.insertCell().textContent = shown.length <= size ? shown :
         raw.slice(0,size-7)+'…'+raw.slice(-6);
       const copy = $('#copy').cloneNode(true);
+      copy.hidden = false;
       copy.removeAttribute('id');
       copy.setAttribute('aria-label','複製 2 的 ' + n + ' 次方');
       copy.onclick = () => copyValue(raw);
@@ -413,9 +462,9 @@ function render() {
   const valid = current !== null;
   const result = valid ? format(value(current)) : '';
   const width = result.length + (valid ? String(current).length : 0);
-  const long = width > (narrow.matches ? 12 : shortLine.matches ? 17 : 23);
+  const long = width > 12;
   hero.classList.toggle('long',long);
-  hero.classList.toggle('medium',!long && width > (small.matches ? 7 : narrow.matches ? 8 : shortLine.matches ? 9 : 10));
+  hero.classList.toggle('medium',!long && width > 7);
   $('#exp').textContent = valid ? signed(current) : 'n';
   answer.textContent = result;
   answer.scrollTop = 0;
@@ -430,8 +479,10 @@ function render() {
   for (const button of $('.shortcuts').children)
     button.setAttribute('aria-pressed',String(Number(button.textContent) === current));
   renderRows();
+  renderChart();
 }
-function choose(n, sync=true) {
+function choose(n, sync=true, fromChart=false) {
+  if (!fromChart && n !== null) chartEnd = n;
   current = n;
   if (sync) field.value = String(n);
   if (n !== null) start = blockStart(n);
@@ -481,7 +532,7 @@ $('#theme').onclick = () => {
 $('#help').onclick = () => $('#guide').showModal();
 for (const dialog of document.querySelectorAll('dialog'))
   dialog.querySelector('button').onclick = () => dialog.close();
-for (const media of [small,narrow,shortLine]) media.addEventListener('change',render);
+shortLine.addEventListener('change',render);
 render();
 </script>
 </body>
