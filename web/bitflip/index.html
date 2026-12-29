@@ -1,0 +1,702 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>進位轉換器 · BitFlip</title>
+<meta name="description" content="二進位和十進位整數即時互轉。點選位元開關，觀察每個 1 代表的數值，支援負數與大整數。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%235745ed'/%3E%3Cpath fill='white' d='M9 2h2v2h2v2h-2v2H9V6H3V4h6zM7 14H5v-2H3v-2h2V8h2v2h6v2H7z'/%3E%3C/svg%3E">
+<style>
+:root{
+  color-scheme:light;
+  --paper:#f7f7fe; --dots:#d9d9ed; --surface:#fff; --ink:#201f32;
+  --line:#242338; --shadow:#242338; --sub:#61617a; --quiet:#737389;
+  --accent:#5744ed; --key:#6352f6; --key-base:#4134b7; --key-glint:#8b7dff;
+  --soft:#eeecff; --light:#f3f3fa; --border:#d8d8e6; --key-off:#f1f1f9; --off-base:#cdcede;
+  --gold:#ffda58; --goldsoft:#fff0bf; --goldink:#805309; --error:#ba2446;
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  --sans:Inter,"Noto Sans TC","PingFang TC","Microsoft JhengHei","Noto Sans CJK TC",sans-serif;
+}
+:root.dark{
+  color-scheme:dark;
+  --paper:#171726; --dots:#30304b; --surface:#26263b; --ink:#f6f6ff;
+  --line:#aaaacb; --shadow:#0b0b16; --sub:#bdbdd6; --quiet:#afafcd;
+  --accent:#b2a9ff; --key:#6656ed; --key-base:#483bc2; --key-glint:#8d80ff;
+  --soft:#3c3865; --light:#36364e; --border:#505070; --key-off:#42425d; --off-base:#30304b;
+  --goldsoft:#534425; --goldink:#ffe082; --error:#ff9fb2;
+}
+*{box-sizing:border-box}
+body,h1,h2,p{margin:0}
+body{
+  color:var(--ink);font:16px/1.5 var(--sans);min-height:100vh;
+  background:radial-gradient(circle,var(--dots) .85px,transparent 1px) center top/18px 18px,var(--paper);
+  -webkit-font-smoothing:antialiased;line-break:strict
+}
+button,textarea,select{font:inherit;color:inherit}
+button,select{-webkit-tap-highlight-color:transparent;cursor:pointer}
+button{background:none;border:0;padding:0;display:inline-flex;justify-content:center;align-items:center;gap:7px;touch-action:manipulation;font-weight:600;border-radius:8px}
+button:disabled,select:disabled{cursor:default;opacity:.48}
+:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+svg{display:block;flex-shrink:0}
+.i{width:19px;height:19px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;white-space:nowrap;overflow:hidden;clip-path:inset(50%)}
+::selection{background:#d2ceff;color:#241d5b}
+.wrap{width:min(964px,calc(100% - 80px));margin-inline:auto}
+header{background:var(--surface);border-bottom:2px solid var(--line)}
+.bar,.tools,.brand,.heading,.field-top,.field-bottom,.switch,.board-top,.actions,.dialog-head,.board-title{display:flex;align-items:center}
+.bar,.heading,.field-top,.field-bottom,.board-top,.dialog-head{justify-content:space-between}
+.bar{height:72px}
+.brand{gap:10px}
+.brand svg{width:154px;height:auto}
+.tools{gap:18px;font-size:15px}
+.tools button{min-height:40px}
+.tools .i{width:21px;height:21px}
+.history-btn{padding:0 5px;gap:8px}
+.divider{width:1px;height:22px;background:var(--border)}
+.theme{width:40px}
+.theme .i{width:22px;height:22px}
+.dark .moon,:root:not(.dark) .sun{display:none}
+.heading{min-height:181px;padding-top:8px;position:relative}
+h1{font-size:clamp(36px,4.1vw,48px);font-weight:900;line-height:1.24;letter-spacing:.035em;-webkit-text-stroke:.75px}
+h1:after{content:"";display:inline-block;width:.52em;height:.15em;background:var(--accent);margin-left:.13em}
+.lead{color:var(--sub);font-size:16px;font-weight:500;margin-top:13px;letter-spacing:.025em}
+.computer{width:288px;align-self:flex-end;margin-right:32px;position:relative;bottom:-2px}
+#ouch,#joy,#nap,body[data-face] #smile{display:none}
+body[data-face=error] #ouch,body[data-face=joy] #joy,body[data-face=empty] #nap{display:block}
+.panel{background:var(--surface);border:2px solid var(--line);border-radius:16px;box-shadow:4px 4px 0 var(--shadow)}
+.converter{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;position:relative}
+.field{padding:21px 27px 0;display:flex;flex-direction:column;min-width:0;cursor:text}
+.field:not(.bad):has(textarea:focus){border-color:var(--accent);box-shadow:4px 4px 0 var(--accent)}
+.field.bad,.field.bad:focus-within{border-color:var(--error);box-shadow:4px 4px 0 var(--error)}
+label{display:inline-flex;align-items:center;gap:10px;cursor:text;font-size:19px;font-weight:750;letter-spacing:.035em}
+.badge{font:bold 13px/1 var(--mono);letter-spacing:.06em;border-radius:5px;padding:6px 8px 5px;background:var(--soft);color:var(--accent)}
+.decimal .badge{color:var(--goldink);background:var(--goldsoft)}
+.copy,.clear,.mini{min-height:36px;padding:0 11px;font-size:14px;border:1.5px solid var(--border);border-radius:8px;gap:6px}
+.copy .i,.clear .i{width:17px;height:17px}
+.edit{flex:1;display:flex;align-items:center;margin:18px 0 20px;min-height:69px;min-width:0}
+textarea{
+  display:block;resize:none;min-width:0;width:100%;height:1.32em;max-height:6.65em;
+  border:0;outline:0!important;padding:0;background:none;caret-color:var(--accent);
+  font:700 var(--size,46px)/1.32 var(--mono);font-variant-numeric:tabular-nums;
+  letter-spacing:.015em;overflow-wrap:anywhere;word-break:normal;scrollbar-width:thin
+}
+textarea::placeholder{color:var(--quiet);font-size:20px;font-family:var(--sans);font-weight:500}
+.binary textarea,.sum strong{color:var(--accent)}
+.bad textarea,.error{color:var(--error)}
+.error{font-size:14px;font-weight:500;margin:-11px 0 12px;overflow-wrap:anywhere}
+.field-bottom{border-top:1px dashed var(--border);min-height:55px;gap:4px;color:var(--sub);font-size:14px;font-weight:500;cursor:default}
+.count{font:600 14px/1.5 var(--mono)}
+.switch{font-size:14px;height:42px;font-weight:500;gap:8px}
+.switch:after{content:"";width:32px;height:18px;flex:none;border-radius:12px;background:radial-gradient(circle at 9px 9px,white 5.7px,transparent 6.4px),#a2a2b8}
+.switch[aria-checked=true]:after{background:radial-gradient(circle at 23px 9px,white 5.7px,transparent 6.4px),var(--key)}
+.swap{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:56px;height:56px;background:var(--gold);border:2px solid #212033;box-shadow:2px 3px 0 #212033;color:#212033;border-radius:50%;z-index:1;transition:transform .12s}
+.swap .i{width:27px;height:27px;stroke-width:2.2}
+.swap:active{transform:translate(calc(-50% + 2px),calc(-50% + 3px));box-shadow:none}
+.board{margin-top:30px;padding:23px 28px 0}
+.board-title{gap:11px}
+.alien{width:27px;height:24px;color:var(--accent)}
+h2{font-size:20px;line-height:1.45;font-weight:750;letter-spacing:.025em}
+.hint{color:var(--sub);font-size:14px;margin-left:3px}
+.actions{gap:12px}
+.select{position:relative;display:flex}
+.select .i{pointer-events:none;position:absolute;right:10px;top:50%;transform:translateY(-50%);width:16px;height:16px}
+select{appearance:none;-webkit-appearance:none;background:var(--surface);border:1.5px solid var(--border);border-radius:8px;font-size:14px;font-weight:600;min-height:36px;padding:0 32px 0 12px}
+.keys{margin:22px 0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:16px 14px}
+.bit{min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:16px;position:relative;cursor:pointer}
+.key{
+  display:grid;place-items:center;padding-top:1px;border:2px solid var(--line);border-radius:11px;height:66px;
+  background:var(--key-off);box-shadow:inset 0 3px 0 #ffffff73,0 5px 0 -2px var(--off-base),0 5px 0 var(--line);
+  font:700 30px/1 var(--mono);transition:transform .1s,box-shadow .1s
+}
+.bit[aria-pressed=true] .key{
+  background:var(--key);color:white;
+  box-shadow:inset 0 3px 0 var(--key-glint),0 5px 0 -2px var(--key-base),0 5px 0 var(--line)
+}
+.weight{font:600 16px/1.25 var(--mono);color:var(--sub)}
+.bit[aria-pressed=true] .weight{color:var(--accent)}
+.bit:not(:disabled):active .key{transform:translateY(5px);box-shadow:none}
+.sum{border-top:1px dashed var(--border);min-height:75px;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:17px 0;font:600 19px/1.4 var(--mono);text-align:center;overflow-wrap:anywhere}
+.sum span{max-width:100%}
+.sum .op{color:var(--quiet);font-weight:400}
+.sum strong{font-weight:700;font-size:24px;max-width:100%}
+.sum .message{font:500 15px/1.55 var(--sans);color:var(--sub)}
+.note{color:var(--sub);text-align:center;font-size:14px;margin:15px 0 0}
+.below{margin:24px auto 34px;display:flex;justify-content:center;color:var(--sub);font-size:14px}
+.below button{min-height:38px;font-weight:500;padding:0 8px}
+.below .i{width:17px;height:17px}
+dialog{width:min(480px,calc(100vw - 40px));color:var(--ink);max-height:80dvh;overflow:auto;padding:23px 25px}
+dialog::backdrop{background:#17132866}
+.dialog-head{margin-bottom:14px}
+.close{min-width:38px;min-height:38px;margin-right:-6px}
+dialog p{font-size:15px;color:var(--sub);line-height:1.85;margin:10px 0}
+dialog b{color:var(--ink)}
+.example{background:var(--soft);color:var(--accent);border-radius:9px;padding:14px;text-align:center;font:bold 18px/1.55 var(--mono)}
+#history-list{display:grid;gap:9px}
+.record{justify-content:space-between;text-align:left;overflow-wrap:anywhere;padding:12px;border:1px solid var(--border);font:600 16px/1.5 var(--mono)}
+.record span{min-width:0}
+.record span:first-child{color:var(--accent);max-width:60%}
+.record .i{width:15px;height:15px}
+#forget{margin-top:18px}
+#toast{position:fixed;z-index:3;left:50%;transform:translateX(-50%);bottom:24px;border-radius:10px;padding:12px 20px;background:var(--ink);color:var(--surface);font-size:15px;opacity:0;pointer-events:none;transition:opacity .18s;width:max-content;max-width:90vw}
+#toast.show{opacity:1}
+@media(hover:hover){
+ .copy:enabled:hover,.clear:enabled:hover,.mini:hover,select:enabled:hover,.record:hover{background:var(--soft);border-color:var(--accent);color:var(--accent)}
+ .theme:hover,.history-btn:hover,.below button:hover,.switch:hover,.close:hover{color:var(--accent)}
+ .swap:hover{background:#ffe484}
+ .bit:not(:disabled):hover:not(:active) .key{transform:translateY(-2px);filter:brightness(1.04)}
+}
+@media(max-width:920px){
+ .wrap{width:calc(100% - 60px)}
+ .heading{min-height:162px}
+ .computer{width:251px;margin-right:8px}
+ .field{padding:18px 22px 0}
+ .edit{min-height:61px;margin:13px 0 17px}
+ .keys{column-gap:10px}
+ .board{padding:20px 22px 0}
+ .lead{font-size:15px}
+ .hint{display:none}
+}
+@media(max-width:700px){
+ .wrap{width:min(520px,calc(100% - 36px))}
+ .bar{height:60px}
+ .brand svg{width:127px}
+ .tools{gap:10px;font-size:14px}
+ .tools .i{width:19px;height:19px}
+ .heading{min-height:136px;padding:12px 0 15px}
+ .lead{font-size:14px;letter-spacing:0;line-height:1.6;margin-top:8px;width:60%}
+ .heading>div{width:100%}
+ .lead span{display:block}
+ h1{font-size:clamp(27px,7vw,35px);letter-spacing:.018em}
+ .computer{position:absolute;width:46%;max-width:196px;right:0;margin:0}
+ .converter{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 20px auto;gap:0}
+ .field{padding:13px 18px 0}
+ .swap{position:relative;grid-row:2;place-self:center;top:auto;left:auto;transform:none;width:44px;height:44px;box-shadow:2px 2px 0 #212033}
+ .swap:active{transform:translate(2px,2px)}
+ .swap .i{transform:rotate(90deg);width:22px;height:22px}
+ .panel{border-radius:13px;box-shadow:3px 3px 0 var(--shadow)}
+ label{font-size:17px;gap:8px}
+ .badge{font-size:12px;padding:5px 7px 4px}
+ .edit{margin:9px 0 10px;min-height:51px}
+ .field-bottom{min-height:42px}
+ .switch,.count,.field-bottom{font-size:13px}
+ .switch{gap:6px}
+ .switch:after{transform:scale(.93)}
+ .error{margin:-2px 0 8px;font-size:13px}
+ .copy,.clear,select{min-height:34px;font-size:13px}
+ .board{margin-top:23px;padding:16px 17px 0}
+ .board-title{gap:7px}
+ h2{font-size:17px}
+ .alien{width:22px;height:20px}
+ .actions{gap:7px}
+ select{padding:0 25px 0 9px}
+ .select .i{right:6px;width:14px}
+ .clear,.copy{padding:0 8px;gap:4px}
+ .keys{margin:17px 0 16px;gap:16px 7px}
+ .key{height:50px;font-size:23px;border-radius:7px}
+ .bit{gap:13px}
+ .weight{font-size:13px}
+ .sum{gap:7px;font-size:16px;min-height:60px;padding:13px 0}
+ .sum strong{font-size:19px}
+ .below{margin:15px 0}
+}
+@media(max-width:440px){
+ .keys{grid-template-columns:repeat(4,minmax(0,1fr));gap:13px 10px}
+ .key{height:45px}
+ .heading{min-height:123px}
+ .history-btn{padding:0;gap:5px}
+ .computer{width:44%}
+}
+@media(max-width:370px){
+ .bar .brand svg{width:111px}
+ .divider{display:none}
+ .tools{gap:7px}
+ .board{padding-inline:12px}
+ .board-title .alien{display:none}
+ .lead{font-size:13px}
+ .heading{min-height:116px}
+ .sum{font-size:14px;gap:5px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" style="display:none" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="copy-icon" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M15.5 5V4.5A1.5 1.5 0 0 0 14 3H5a2 2 0 0 0-2 2v9a1.5 1.5 0 0 0 1.5 1.5H5"/></symbol>
+ <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+ <symbol id="arrows" viewBox="0 0 24 24"><path d="M3 8h18m-4.5-4.5L21 8l-4.5 4.5M21 16H3m4.5-4.5L3 16l4.5 4.5"/></symbol>
+</svg>
+<header>
+ <div class="wrap bar">
+  <div class="brand">
+   <svg viewBox="0 0 94 21" role="img" aria-label="BitFlip">
+    <path fill="var(--accent)" d="M11 0h3v2h2v2h2v2h2v2h-2v2h-2v2h-2v2h-3v-5H1V5h10zM9 21H6v-2H4v-2H2v-2H0v-2h2v-2h2v-1h5v2h10v4H9z" transform="translate(0 .5) scale(1 .95)"/>
+    <path fill="currentColor" fill-rule="evenodd" d="M26 3h10v1.5h1.5v5H36v1.4h1.5V16H36v1.5H26zm3.5 2.9v3h4.5v-3zm0 5.9v3H34v-3zM40 3h3.5v3.2H40zm0 4.8h3.5v9.7H40zm7-3.6h3.5v3.6h3v2.8h-3v4h3v2.9h-5v-1.4H47v-5.5h-1.8V7.8H47zM56 3h10v3h-6.4v3.1h5.1v3h-5.1v5.4H56zM68 3h3.4v11.6h1.5v2.9h-3.4V16H68zm7 0h3.5v3.2H75zm0 4.8h3.5v9.7H75zm6.1 0h9.4v1.5H92V16h-1.5v1.5h-6V21h-3.4zm3.4 2.8v4h4.1v-4z"/>
+   </svg>
+  </div>
+  <nav class="tools" aria-label="工具">
+   <button class="history-btn" id="recent" aria-haspopup="dialog">
+    <svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2"/></svg>歷史紀錄
+   </button>
+   <span class="divider"></span>
+   <button class="theme" id="theme" aria-label="切換深色模式" title="切換深色模式">
+    <svg class="i moon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20.8 14a9 9 0 0 1-10.9-10.8A9 9 0 1 0 20.8 14Z"/></svg>
+    <svg class="i sun" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+   </button>
+  </nav>
+ </div>
+</header>
+<main class="wrap">
+ <div class="heading">
+  <div><h1>進位轉換器</h1><p class="lead">輸入二進位或十進位整數，<span>另一欄會即時換算。</span></p></div>
+  <svg class="computer" viewBox="0 0 108 55" aria-hidden="true" shape-rendering="crispEdges">
+   <defs>
+    <g id="star"><path fill="#252337" d="M0-4h1v2h1v1h1v1h2v1H3v1H2v1H1v2H0V3h-1V2h-1V1h-2V0h2v-1h1v-1h1z"/><path fill="#ffdc53" d="M0-2h1v2h2v1H1v2H0V1h-2V0h2z"/></g>
+    <path id="plus" d="M0-2h1v2h2v1H1v2H0V1h-2V0h2z"/>
+   </defs>
+   <use href="#star" x="10" y="32"/><use href="#star" x="82" y="12"/>
+   <g fill="var(--accent)"><use href="#plus" x="9" y="11"/><use href="#plus" x="75" y="30"/><path d="M2 21h2v2H2zm20 17h2v2h-2zm72-20h2v2h-2zM70 3h2v2h-2z"/></g>
+   <!-- Speech bubble -->
+   <path fill="#242236" d="M19 3h15v1h2v2h1v14h-1v2h-2v1h-2v5h-2v-2h-2v-2h-2v-1h-7v-1h-2v-2h-1V6h1V4h2z"/>
+   <path fill="#6353f6" d="M19 5h15v1h1v13h-1v2h-4v3h-1v-2h-2v-1h-8v-2h-1V6h1z"/>
+   <path fill="#afa5ff" d="M19 5h15v1H19zm-1 1h1v3h-1z"/>
+   <path fill="#fff" fill-rule="evenodd" d="M22 9h4v1h1v6h-1v1h-4v-1h-1v-6h1zm1 2v4h2v-4zm7-2h2v6h1v2h-5v-2h2v-4h-2v-1h2z"/>
+   <!-- Cord and mouse -->
+   <path fill="none" stroke="#232235" stroke-width="1.5" d="M45 44H31v-2H20v1h-3v2h-1v4"/>
+   <path fill="#242236" d="M12 48h2v-1h6v1h2v2h1v5H10v-5h2z"/>
+   <path fill="#fff9e6" d="M12 51h1v-2h7v2h1v2h-9z"/><path fill="#b5aecf" d="M12 52h9v1h-9zm4-3h1v2h-1z"/>
+   <!-- CRT case -->
+   <path fill="#211f32" d="M43 9h24v1h3v1h2v2h1v28h-1v2h-2v1h-3v4H42v-4h-2v-2h-1V12h1v-2h3z"/>
+   <path fill="#b2a9cf" d="M61 11h6v1h3v1h1v28h-2v1h-8z"/>
+   <path fill="#81799e" d="M66 14h1v27h4v1h-5zm2 8h1v8h-1zm2 0h1v8h-1z"/>
+   <path fill="#eae4db" d="M42 11h21v1h2v30H42v-1h-1V12h1z"/>
+   <path fill="#fffcf0" d="M42 11h21v1h1v1H43v1h-1v26h-1V12h1z"/>
+   <path fill="#c4bcce" d="M42 40h22V13h1v29H42zm1-25h20v17H43z"/>
+   <path fill="#211f32" d="M45 15h16v1h2v15h-2v1H45v-1h-2V16h2z"/>
+   <path fill="#35334e" d="M46 17h14v1h1v11h-1v1H46v-1h-1V18h1z"/>
+   <path fill="#454463" d="M46 17h12v1h-3v2h-3v2h-4v2h-3v-6h1z"/>
+   <path fill="#666287" d="M46 18h3v1h-2v1h-1z"/>
+   <g fill="#83f7cf">
+    <path id="smile" d="M48 21h2v4h-2zm8 0h2v4h-2zm-6 5h1v1h4v-1h1v2h-1v1h-4v-1h-1z"/>
+    <path id="joy" d="M47 23h1v-2h3v2h1v1h-2v-1h-1v1h-2zm7 0h1v-2h3v2h1v1h-2v-1h-1v1h-2zm-4 3h6v2h-1v1h-4v-1h-1z"/>
+    <path id="nap" d="M47 24h4v1h-4zm8 0h4v1h-4zm-3 3h2v1h-2z"/>
+   </g>
+   <path fill="#ff989e" id="ouch" d="M47 21h1v1h1v-1h1v1h-1v1h1v1h-1v-1h-1v1h-1v-1h1v-1h-1zm9 0h1v1h1v-1h1v1h-1v1h1v1h-1v-1h-1v1h-1v-1h1v-1h-1zm-5 6h4v1h-4z"/>
+   <path fill="#f38da0" d="M46 25h3v1h-3zm11 0h3v1h-3z"/>
+   <path fill="#28263b" d="M55 36h8v2h-8zm-12-1h4v4h-4z"/><path fill="#7a65f7" d="M44 36h2v2h-2z"/>
+   <path fill="#afa7bd" d="M44 44h21v2H44z"/>
+   <path fill="#28263b" d="M37 45h36v1h1v2h1v7H36v-9h1z"/>
+   <path fill="#9790b6" d="M38 47h34v1h1v5H38z"/><path fill="#ece6e2" d="M38 47h28v6H38z"/>
+   <path fill="#28263b" d="M68 49h1v3h-1zm2 0h1v3h-1z"/>
+   <!-- Keyboard -->
+   <path fill="#242236" d="M30 47h32v2h2v2h1v4H26v-4h2v-2h2z"/>
+   <path fill="#fffbec" d="M31 48h30v2h1v1h1v2H28v-1h1v-2h2z"/>
+   <path fill="#78748e" d="M30 51h3v1h-3zm4 0h3v1h-3zm4 0h14v1H38zm15 0h3v1h-3zm4 0h4v1h-4zM32 49h3v1h-3zm4 0h3v1h-3zm4 0h3v1h-3zm4 0h3v1h-3zm4 0h3v1h-3zm4 0h3v1h-3zm4 0h3v1h-3z"/>
+   <!-- Sprout -->
+   <path fill="#222035" d="M88 43v-4h-5v-2h-2v-3h-1v-4h5v1h2v2h2v2h1v-5h2v-2h3v-1h6v4h-1v3h-2v2h-2v1h-4v5z"/>
+   <path fill="#60c699" d="M89 38h-5v-2h-2v-4h3v1h2v2h2zm2-3v-4h2v-1h3v-1h3v3h-2v2h-1v1z"/>
+   <path fill="#b3ed87" d="M82 32h3v1h-2v2h-1zm10-1h2v-1h5v1h-3v1h-2v1h-2z"/>
+   <path fill="#222035" d="M82 41h16v5h-2v7h-1v2H85v-2h-1v-7h-2z"/>
+   <path fill="#ffad78" d="M84 43h12v2H84zm2 3h8v7h-8z"/>
+   <path fill="#d66e64" d="M94 43h2v2h-2zm-8 3h8v7h-2v-6h-6z"/>
+   <path fill="#ffdf9b" d="M85 43h5v1h-5zm2 5h1v4h-1z"/>
+  </svg>
+ </div>
+ <section class="converter" aria-label="即時換算">
+  <div class="panel field binary">
+   <div class="field-top">
+    <label for="bin">二進位 <span class="badge" lang="en">BIN</span></label>
+    <button class="copy" id="copy-bin" aria-label="複製二進位" title="複製不含分隔符號的二進位"><svg class="i" aria-hidden="true"><use href="#copy-icon"/></svg>複製</button>
+   </div>
+   <div class="edit"><textarea id="bin" rows="1" placeholder="輸入二進位" inputmode="numeric" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="bin-msg"></textarea></div>
+   <p role="alert" class="error" id="bin-msg" hidden></p>
+   <div class="field-bottom"><span class="count" id="bin-count"></span><button class="switch" role="switch" id="group-bin" aria-checked="false">每 4 位分組</button></div>
+  </div>
+  <button class="swap" id="swap" aria-label="交換欄位位置" title="交換欄位位置"><svg class="i" aria-hidden="true"><use href="#arrows"/></svg></button>
+  <div class="panel field decimal">
+   <div class="field-top">
+    <label for="dec">十進位 <span class="badge" lang="en">DEC</span></label>
+    <button class="copy" id="copy-dec" aria-label="複製十進位" title="複製不含分隔符號的十進位"><svg class="i" aria-hidden="true"><use href="#copy-icon"/></svg>複製</button>
+   </div>
+   <div class="edit"><textarea id="dec" rows="1" placeholder="輸入十進位" inputmode="numeric" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="dec-msg"></textarea></div>
+   <p role="alert" class="error" id="dec-msg" hidden></p>
+   <div class="field-bottom"><span class="count" id="dec-count"></span><button class="switch" role="switch" id="group-dec" aria-checked="false">千分位</button></div>
+  </div>
+ </section>
+ <section class="panel board" aria-labelledby="board-heading">
+  <div class="board-top">
+   <div class="board-title">
+    <svg class="alien" viewBox="0 0 13 11" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M2 0h1v1H2zm8 0h1v1h-1zM3 1h1v1H3zm6 0h1v1H9zM3 3h1V2h5v1h1v1h2v1h1v4h-2V7h-1v2H3V7H2v2H0V5h1V4h2zm0 2v1.5h2V5zm5 0v1.5h2V5zM2 9h2v1H2zm7 0h2v1H9z"/></svg>
+    <h2 id="board-heading">位元開關</h2><span class="hint">點擊切換 0 和 1</span>
+   </div>
+   <div class="actions">
+    <div class="select">
+     <select id="width" aria-label="顯示位元數" title="顯示位元數，超過時自動擴充"></select>
+     <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </div>
+    <button class="clear" id="clear" title="清空兩個欄位">
+     <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16-1-1a2 2 0 0 1 0-3l9-9a2 2 0 0 1 3 0l6 6a2 2 0 0 1 0 3l-8 8H8zM7 8l10 9m-5 3h9"/></svg>清空
+    </button>
+   </div>
+  </div>
+  <p class="note" id="note" hidden></p>
+  <div id="keys" class="keys"></div>
+  <div class="sum" id="sum" aria-live="polite" aria-atomic="true"></div>
+ </section>
+ <div class="below"><button id="help" aria-haspopup="dialog"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.4 2.7Q12 12.5 12 14m0 3h.01"/></svg>轉換原理</button></div>
+ <div class="sr" role="status" id="announce"></div>
+ <noscript>請啟用 JavaScript 來使用進位轉換器。</noscript>
+</main>
+<dialog class="panel" id="history" aria-labelledby="hist-title">
+ <div class="dialog-head"><h2 id="hist-title">歷史紀錄</h2><button class="close" aria-label="關閉"><svg class="i" aria-hidden="true"><use href="#close"/></svg></button></div>
+ <p id="history-intro"></p>
+ <div id="history-list"></div>
+ <button class="mini" id="forget">清除紀錄</button>
+</dialog>
+<dialog class="panel" id="guide" aria-labelledby="guide-title">
+ <div class="dialog-head"><h2 id="guide-title">轉換原理</h2><button class="close" aria-label="關閉"><svg class="i" aria-hidden="true"><use href="#close"/></svg></button></div>
+ <p><b>二進位換成十進位</b><br>從最右邊開始，每一位依序代表 1、2、4、8、16……往左一格，數值就加倍。把所有開關為 1 的數值加起來，就得到十進位。</p>
+ <div class="example" id="example"></div>
+ <p><b>十進位換成二進位</b><br>以 13 為例，先找出不超過 13 的最大 2 的次方，也就是 8。減掉 8 後剩 5，再用 4 和 1 湊成 5。因此 8、4、1 打開，2 關閉，得到 1101。</p>
+ <p><b>輸入格式</b><br>可輸入正負整數，二進位可帶 0b 前綴，最多 16,384 位元。負數保留負號，開關顯示絕對值。開關左側補 0 不影響數值。分組只用於顯示，複製時會移除分隔符號。</p>
+</dialog>
+<div id="toast" role="status"></div>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const ids = ['bin','dec'];
+const slots = [8,16,32,64];
+const MAX_BITS = 16384;
+const MAX_DEC = Math.ceil(MAX_BITS * Math.LOG10E * Math.LN2);
+const grouping = {bin:false,dec:false};
+let current = null, invalid = '', width = 8, minWidth = 8, firstEdit = true;
+let faceTimer, toastTimer, recordTimer;
+let recent = [], pendingRecord = false;
+
+function parseInteger(source, raw) {
+  if (raw.length > MAX_BITS * 2 + 8) return {error:'輸入太長，請縮短後再試。'};
+  let s = raw.trim().replace(/[０-９]/g,c => String.fromCharCode(c.charCodeAt(0)-65248))
+            .replace(/[−－]/g,'-').replace(/＋/g,'+').replace(/，/g,',');
+  if (!s) return {};
+  const negative = s[0] === '-';
+  s = s.replace(/^[-+]/,'');
+  const binary = source === 'bin';
+  if (binary) s = s.replace(/^0[bB]/,'');
+  if (!s) return {error:binary?'請接著輸入 0 或 1。':'請在正負號後輸入數字。'};
+  if (!binary && s.includes(',')) {
+    if (!/^\d{1,3}(,\d{3})+$/.test(s)) return {error:'千分位格式有誤，例如 12,345。'};
+    s = s.replaceAll(',','');
+  }
+  const valid = binary ? /^[01]+(?:[\s_]+[01]+)*$/ : /^\d+(?:[\s_]+\d+)*$/;
+  if (!valid.test(s)) return {error:binary?'二進位只能用 0 和 1，負號請放在最前面。':'請輸入十進位整數，不含小數點或其他符號。'};
+  const digits = s.replace(/[\s_]/g,'');
+  const limit = binary ? MAX_BITS : MAX_DEC;
+  if (digits.length > limit) return {error:'此欄最多可輸入 ' + limit + ' 位數字。'};
+  const magnitude = BigInt((binary?'0b':'') + digits);
+  const bin = binary ? digits : magnitude.toString(2);
+  if (bin.length > MAX_BITS) return {error:'數值超過 ' + MAX_BITS + ' 個位元。'};
+  const sign = negative && magnitude !== 0n ? '-' : '';
+  return {value:{magnitude,sign,bin,dec:magnitude.toString(10)}};
+}
+
+function formatted(id) {
+  if (!current) return '';
+  const digits = current[id];
+  if (!grouping[id]) return current.sign + digits;
+  const size = id === 'bin' ? 4 : 3;
+  const parts = [digits.slice(0,digits.length%size || size)];
+  for (let i=parts[0].length; i<digits.length; i+=size) parts.push(digits.slice(i,i+size));
+  return current.sign + parts.join(id === 'bin' ? ' ' : ',');
+}
+
+// Only resize the text. The stored integer remains unrounded.
+function fit(id) {
+  const field = $(id);
+  const w = field.clientWidth;
+  const compact = window.matchMedia('(max-width:700px)').matches;
+  const maxSize = compact ? 36 : 46;
+  const size = field.value ? Math.floor((w-3)/(.62*field.value.length)) : 20;
+  field.style.setProperty('--size', Math.min(maxSize,Math.max(17,size))+'px');
+  const scroll = field.scrollTop;
+  field.style.height='1.32em';
+  field.style.height=field.scrollHeight+'px';
+  if (field === document.activeElement) field.scrollTop = scroll;
+}
+function setFace(name) {
+  clearTimeout(faceTimer);
+  if (name) document.body.dataset.face = name;
+  else delete document.body.dataset.face;
+  if (name==='joy') faceTimer = setTimeout(()=>setFace(''),1000);
+}
+function notice(message) {
+  $('toast').textContent=message;
+  $('toast').classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2100);
+}
+
+function renderFields(source = '') {
+  for (const id of ids) {
+    const field = $(id);
+    const problem = invalid === id;
+    if (id !== source && !problem) field.value = formatted(id);
+    field.setAttribute('aria-invalid',String(problem));
+    field.closest('.field').classList.toggle('bad',problem);
+    $(id+'-msg').hidden=!problem;
+    const count = current ? current[id].length : 0;
+    $(id+'-count').textContent=count + (id==='bin' ? (count===1?' bit':' bits') : ' 位數');
+    $('copy-'+id).disabled=!current;
+    fit(id);
+  }
+  setFace(invalid?'error':current?'':'empty');
+  $('announce').textContent=source && current ? (source==='bin' ? '十進位為 '+formatted('dec') : '二進位為 '+formatted('bin')) : '';
+}
+function sumPart(text,kind='',tag='span') {
+  const el=document.createElement(tag);
+  el.textContent=text;
+  el.className=kind;
+  $('sum').append(el);
+}
+const superscript = n => String(n).replace(/\d/g, c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]);
+function renderSum() {
+  $('sum').replaceChildren();
+  if (!current) {
+    sumPart(invalid?'修正輸入後，就會顯示換算結果。':'輸入整數或點選上方開關開始換算。','message');
+    return;
+  }
+  const terms=[];
+  for (let i=current.bin.length-1;i>=0 && terms.length<13;i--) {
+    if (current.bin.at(-i-1) === '1') terms.push(i<10 ? String(2**i) : '2'+superscript(i));
+  }
+  if (terms.length > 12) {
+    const ones = current.bin.split('1').length-1;
+    sumPart('共有 '+ones+' 個位元為 1，完整數值請見上方欄位。','message');
+    return;
+  }
+  if (!terms.length) terms.push('0');
+  if (current.sign) {
+    terms[0]='−('+terms[0];
+    terms[terms.length-1]+=')';
+  }
+  terms.forEach((term,i)=>{
+    if (i) sumPart('+','op');
+    sumPart(term);
+  });
+  sumPart('=','op');
+  sumPart(current.sign+current.dec,'','strong');
+}
+
+function buildKeys() {
+  const keys = $('keys');
+  keys.replaceChildren();
+  for (let bit=width-1;bit>=0;bit--) {
+    const btn = document.createElement('button');
+    btn.className='bit';
+    const digit = document.createElement('span');
+    digit.className='key';
+    const label = document.createElement('span');
+    label.className='weight';
+    label.textContent=bit<10 ? String(2**bit) : '2'+superscript(bit);
+    btn.title = '2'+superscript(bit)+' = '+String(1n << BigInt(bit));
+    btn.setAttribute('aria-label','切換 2 的 '+bit+' 次方，位值 '+String(1n << BigInt(bit)));
+    btn.append(digit,label);
+    btn.addEventListener('click',()=>flip(bit));
+    keys.append(btn);
+  }
+}
+
+function renderBoard() {
+  const needed=current?.bin.length || 1;
+  width=slots.find(size=>size>=Math.max(minWidth,needed)) || 64;
+  const pick=$('width');
+  for (const opt of pick.options) opt.disabled=Number(opt.value)<Math.min(needed,64);
+  pick.value=String(width);
+  pick.disabled=!!invalid || needed>64;
+  const notes=[];
+  if (needed>64) notes.push('下方僅顯示最低 64 位，切換時會保留所有高位。');
+  if (current?.sign) notes.push('開關顯示絕對值，負號另計。');
+  $('note').textContent=notes.join(' ');
+  $('note').hidden=!notes.length;
+  const keys=$('keys');
+  if (keys.childElementCount!==width) buildKeys();
+  for (let i=0;i<width;i++) {
+    const btn=keys.children[i];
+    const on=current?.bin.at(i-width)==='1';
+    btn.setAttribute('aria-pressed',String(on));
+    btn.firstElementChild.textContent=on?'1':'0';
+    btn.disabled=!!invalid;
+  }
+  renderSum();
+}
+
+function saveRecord() {
+  clearTimeout(recordTimer);
+  if (!pendingRecord || !current) return;
+  pendingRecord=false;
+  const bin=current.sign+current.bin, dec=current.sign+current.dec;
+  recent=[{bin,dec},...recent.filter(r=>r.bin!==bin)].slice(0,12);
+}
+function change(source,raw,fromTyping=false) {
+  clearTimeout(recordTimer);
+  const {value,error}=parseInteger(source,raw);
+  current=value || null;
+  invalid=error?source:'';
+  if (error) $(source+'-msg').textContent=error;
+  renderFields(fromTyping?source:'');
+  renderBoard();
+  pendingRecord=!!current && !firstEdit;
+  if (pendingRecord) recordTimer=setTimeout(saveRecord,750);
+}
+
+// Edit the magnitude so a bit flip does not change the sign convention.
+function flip(bit) {
+  if (invalid) return;
+  firstEdit=false;
+  const result=(current?.magnitude || 0n) ^ (1n << BigInt(bit));
+  const keepWidth=current?.bin.startsWith('0') ? current.bin.length : 0;
+  minWidth=width;
+  change('bin',(current?.sign||'')+result.toString(2).padStart(keepWidth,'0'));
+}
+
+async function copyNumber(id) {
+  if (!current) return;
+  const text=current.sign+current[id];
+  saveRecord();
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const field=$(id);
+    field.focus();
+    field.value=text;
+    field.select();
+    let ok=false;
+    try { ok=document.execCommand('copy'); } catch {}
+    if (!ok) {notice('已選取數字，請手動複製。');return;}
+    field.blur();
+    $('copy-'+id).focus({preventScroll:true});
+  }
+  setFace('joy');
+  notice('已複製'+(id==='bin'?'二':'十')+'進位數字');
+}
+
+for (const id of ids) {
+  const field=$(id);
+  const input=()=>{
+    firstEdit=false;
+    change(id,field.value,true);
+  };
+  field.addEventListener('input',e=>{if(!e.isComposing) input();});
+  field.addEventListener('compositionend',input);
+  field.addEventListener('focus',()=>{
+    if (current && grouping[id]) {
+      field.value=current.sign+current[id];
+      fit(id);
+    }
+    if (firstEdit) field.select();
+  });
+  field.addEventListener('click',()=>{if (firstEdit) field.select();});
+  field.addEventListener('blur',()=>{
+    saveRecord();
+    if (!invalid) {field.value=formatted(id);fit(id);}
+  });
+  field.addEventListener('keydown',e=>{
+    if (e.key==='Enter' && !e.isComposing && e.keyCode!==229) {
+      e.preventDefault();
+      if (!invalid) field.blur();
+    }
+  });
+  field.closest('.field').addEventListener('click',e=>{
+    if (!e.target.closest('button,textarea,label,.field-bottom')) field.focus();
+  });
+  $('group-'+id).addEventListener('click',e=>{
+    grouping[id]=!grouping[id];
+    e.currentTarget.setAttribute('aria-checked',String(grouping[id]));
+    if (current) {field.value=formatted(id);fit(id);}
+  });
+  $('copy-'+id).addEventListener('click',()=>copyNumber(id));
+}
+
+for (const n of slots) $('width').add(new Option(n+' 位元',n));
+$('width').addEventListener('change',e=>{
+  minWidth=Number(e.target.value);
+  renderBoard();
+});
+const converter=document.querySelector('.converter');
+$('swap').addEventListener('click',()=>{
+  const first=converter.firstElementChild;
+  converter.prepend(converter.lastElementChild);
+  converter.append(first);
+  $('announce').textContent='已交換二進位與十進位欄位的位置';
+});
+window.addEventListener('resize',()=>ids.forEach(fit));
+$('clear').addEventListener('click',()=>{
+  saveRecord();
+  minWidth=8;
+  firstEdit=false;
+  change('dec','');
+  converter.firstElementChild.querySelector('textarea').focus({preventScroll:true});
+});
+
+function showRecords() {
+  $('history-list').replaceChildren();
+  $('history-intro').textContent = recent.length ?
+    '點選可還原最近 12 筆換算。重新整理後清除。' :
+    '目前沒有紀錄。換算後會在這裡保留最近 12 筆，重新整理後清除。';
+  $('forget').hidden=!recent.length;
+  const short = n=>n.length>32 ? n.slice(0,15)+'…'+n.slice(-12):n;
+  for (const item of recent) {
+    const btn=document.createElement('button');
+    btn.className='record';
+    const left=document.createElement('span'), right=document.createElement('span');
+    left.textContent=short(item.bin)+'₂';
+    right.textContent=short(item.dec)+'₁₀';
+    btn.append(left,'=',right);
+    btn.addEventListener('click',()=>{
+      minWidth=8;
+      firstEdit=false;
+      change('bin',item.bin);
+      $('history').close();
+      notice('已帶入紀錄');
+    });
+    $('history-list').append(btn);
+  }
+}
+$('recent').addEventListener('click',()=>{
+  saveRecord();
+  showRecords();
+  $('history').showModal();
+});
+$('forget').addEventListener('click',()=>{
+  clearTimeout(recordTimer);
+  pendingRecord=false;
+  recent=[];
+  showRecords();
+  $('history').querySelector('.close').focus();
+});
+$('help').addEventListener('click',()=>{
+  $('example').textContent='1101₂ = 8 + 4 + 1 = 13₁₀';
+  $('guide').showModal();
+});
+for (const dialog of document.querySelectorAll('dialog')) {
+  dialog.querySelector('button.close').addEventListener('click',()=>dialog.close());
+  dialog.addEventListener('click',e=>{
+    if (e.target!==dialog) return;
+    const r=dialog.getBoundingClientRect();
+    if (e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom) dialog.close();
+  });
+}
+function theme(dark) {
+  document.documentElement.classList.toggle('dark',dark);
+  $('theme').title=dark?'切換淺色模式':'切換深色模式';
+  $('theme').setAttribute('aria-label',$('theme').title);
+}
+try {theme(localStorage.getItem('bitflip.theme')==='dark');} catch {}
+$('theme').addEventListener('click',()=>{
+  const dark=!document.documentElement.classList.contains('dark');
+  theme(dark);
+  try {localStorage.setItem('bitflip.theme',dark?'dark':'light');} catch {}
+});
+change('dec','173');
+</script>
+</body>
+</html>
