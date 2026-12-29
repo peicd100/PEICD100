@@ -13,7 +13,7 @@
   --selected:#d3fcde;--hover:#edf9f0;--green:#007719;--active:#00861a;
   --curve:#009d22;--fill:#71ff8b;--grid:#dce6e0;--bubble:#082a17;--warning:#a12c23;
   --space:clamp(20px,2.35vw,36px);--radius:clamp(14px,1.3vw,20px);
-  --ui:clamp(16px,1.56vw,24px);--data:clamp(16px,1.56vw,24px);
+  --ui:clamp(16px,1.56vw,24px);--data:clamp(16px,1.69vw,26px);
   --small:clamp(14px,1.43vw,22px);--key-h:clamp(40px,3.39vw,52px);
   font-family:Arial,"PingFang TC","Microsoft JhengHei","Noto Sans TC","Noto Sans CJK TC",sans-serif;
 }
@@ -39,7 +39,7 @@ header .wrap,.bar,.dlghead,.field,.step,.shortcuts{justify-content:space-between
 header{background:var(--surface)}
 header .wrap{height:clamp(64px,5vw,77px);padding-inline:.5%}
 h1,h2{gap:.6em;line-height:1.25;font-weight:750}
-h1{font-size:clamp(23px,2.55vw,39px)}
+h1{font-size:clamp(23px,2.67vw,41px)}
 .logo{background:#062413;color:white;font-size:.96em;width:1.46em;height:1.46em;display:inline-flex;align-items:center;justify-content:center;border-radius:.26em;line-height:1}
 .logo sup{align-self:flex-start;margin-top:.22em}
 sup{font-size:.58em;line-height:1.1}
@@ -55,18 +55,18 @@ main{padding:clamp(18px,1.5vw,23px) 0 28px}
 .hero,.tables{border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
 .hero{display:grid;grid-template-columns:41% 59%;padding:clamp(16px,1.37vw,21px) 0}
 .calculator{min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:clamp(18px,2vw,30px);padding:clamp(10px,1.35vw,21px) var(--space);border-right:1px solid var(--rule)}
-.formula{gap:.19em;font-size:min(5.5vw,84px);line-height:1.12;letter-spacing:-.035em;font-weight:700;min-height:min(6.9vw,106px)}
+.formula{gap:.19em;font-size:min(5.84vw,89px);line-height:1.12;letter-spacing:-.035em;font-weight:700;min-height:min(6.9vw,106px)}
 .power{display:flex;align-items:flex-start;white-space:nowrap}
 .power sup{letter-spacing:-.03em;margin-left:2px}
 .eq{font-size:.88em}
 #answer{color:var(--green);overflow-wrap:anywhere;min-width:0;max-height:155px;overflow:auto;scrollbar-width:thin;letter-spacing:-.03em}
 #copy{font-size:clamp(23px,2.45vw,38px);width:max(40px,1.4em);height:max(40px,1.4em)}
-.medium .formula{font-size:min(3.75vw,57px)}
+.medium .formula{font-size:min(3.54vw,54px)}
 .long .formula{display:grid;grid-template-columns:auto 1fr auto;font-size:clamp(23px,2.2vw,34px);row-gap:4px}
 .long #copy{grid-column:3;grid-row:1;font-size:22px}
 .long #answer{grid-area:2 / 1 / 3 / -1;letter-spacing:0;font-size:clamp(17px,1.55vw,24px);font-family:Consolas,"Liberation Mono",monospace;line-height:1.4}
 #error{font-size:clamp(15px,1.25vw,19px);letter-spacing:0;color:var(--warning);line-height:1.55}
-.controls{display:grid;gap:var(--space)}
+.controls{display:flex;flex-direction:column;min-width:0;gap:var(--space)}
 .field{gap:5%;padding-inline:1%}
 label{font-weight:650;font-size:clamp(18px,2vw,31px);white-space:nowrap}
 .step{background:var(--surface);border:1px solid var(--line);border-radius:11px;flex:1;overflow:hidden;min-width:0}
@@ -74,7 +74,7 @@ label{font-weight:650;font-size:clamp(18px,2vw,31px);white-space:nowrap}
 .step .i{stroke-width:2.4}
 #minus{border-right:1px solid var(--line);border-radius:0}
 #plus{border-left:1px solid var(--line);border-radius:0}
-.step input{font-size:clamp(23px,2.55vw,39px);font-weight:650;flex:1;min-width:0;padding:0;text-align:center;border:0;background:none}
+.step input{width:0;font-size:clamp(23px,2.55vw,39px);font-weight:650;flex:1;min-width:0;padding:0;text-align:center;border:0;background:none}
 .step:focus-within{outline:2px solid var(--green);outline-offset:1px}
 .step :focus-visible{outline-offset:-4px}
 .step:has([aria-invalid=true]){border-color:var(--warning)}
@@ -110,6 +110,7 @@ table{border-spacing:0;width:100%;table-layout:fixed;text-align:center}
 th:first-child{width:29%}
 th:last-child{width:16%}
 th{height:clamp(43px,3.46vw,53px);background:var(--thead);font-size:var(--ui);font-weight:650}
+th:nth-child(2){padding-right:12%}
 th sup{font-size:.7em}
 td,th{padding:0}
 td{height:clamp(42px,2.93vw,45px);border-top:1px solid var(--rule);position:relative}
@@ -152,6 +153,7 @@ textarea{width:100%;margin-top:15px;resize:vertical;background:var(--page);borde
   .formula{gap:.15em}
   .step input{font-size:20px}
   .chart{min-height:205px}
+  .plot{inset:15% 0 11%}
   .axis{font-size:13px}
   .shortcuts button{border-radius:7px}
 }
@@ -175,8 +177,8 @@ textarea{width:100%;margin-top:15px;resize:vertical;background:var(--page);borde
   .step input{font-size:23px}
   .controls{gap:12px}
   .shortcuts{gap:6px}
-  .chart{margin:14px 0 0;height:clamp(168px,45vw,220px);min-height:0}
-  .plot{inset:17% 0 12%}
+  .chart{margin:22px 0 0;height:clamp(168px,45vw,220px);min-height:0}
+  .plot{inset:20% 0 12%}
   .tip{font-size:14px;border-radius:6px}
   .axis{top:calc(100% + 8px);font-size:14px}
   .bar{margin:20px 0 12px;display:grid;grid-template-columns:1fr auto;gap:8px}
@@ -194,7 +196,8 @@ textarea{width:100%;margin-top:15px;resize:vertical;background:var(--page);borde
 }
 @media(max-width:360px){
   :root{--space:13px}
-  .step input{font-size:19px}
+  .step input{font-size:18px}
+  .step button{min-width:36px}
   .shortcuts{gap:4px}
   .shortcuts button{font-size:15px}
   .axis{font-size:12px}
@@ -358,7 +361,7 @@ function showTip(node) {
   const left = Math.max(-4,Math.min(x - tip.offsetWidth/2,plot.clientWidth - tip.offsetWidth+4));
   tip.style.left = left+'px';
   tip.style.setProperty('--pointer',(x-left)+'px');
-  tip.style.top = (node.querySelector('.point').offsetTop - Math.min(37,plot.clientHeight*.23))+'px';
+  tip.style.top = (node.querySelector('.point').offsetTop - Math.min(37,plot.clientHeight*.17))+'px';
 }
 function restoreTip() {
   const node = $('.node[aria-pressed=true]');
@@ -462,7 +465,7 @@ function render() {
   const valid = current !== null;
   const result = valid ? format(value(current)) : '';
   const width = result.length + (valid ? String(current).length : 0);
-  const long = width > 12;
+  const long = width > 11;
   hero.classList.toggle('long',long);
   hero.classList.toggle('medium',!long && width > 7);
   $('#exp').textContent = valid ? signed(current) : 'n';
