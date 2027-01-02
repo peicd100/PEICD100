@@ -3,6 +3,8 @@
   --bar:#5d8fb5;--band:#d9d6c8;
 }
 :root[data-theme=dark]{--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#9887ef;--bar:#6a9dc4;--band:#454545}
+/* 亮色用純白底，暗色沿用預設 */
+:root[data-editorial]{--ed-bg:light-dark(#fff,#212121);--ed-field:light-dark(#fff,#292929)}
 *{box-sizing:border-box}
 html{scroll-padding-top:16px}
 body{margin:0;min-height:100vh}
