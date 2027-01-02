@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-Hant-TW" data-editorial>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>全臺天氣比較｜島嶼氣象</title>
+<meta name="description" content="從地圖和排序表格比較臺灣 22 縣市的氣溫、體感、濕度、雨量和風速，也可選兩地對照接下來 24 小時的氣溫。">
+<link rel="icon" href="isle.svg">
+<link rel="preconnect" href="https://api.open-meteo.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="editorial.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&amp;family=Noto+Sans+TC:wght@400;500;600;700;800&amp;display=swap" media="print" onload="this.media='all'">
+<script src="appearance.js"></script>
+<script>const theme=createEditorialTheme({key:'weather-atlas:theme'})</script>
+<script defer src="map.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+ <div class="brand"><img src="isle.svg" width="42" height="40" alt="">島嶼氣象</div>
+ <div class="tools">
+  <div id="time" role="status">正在取得天氣…</div>
+  <button id="refresh" aria-label="更新天氣" title="更新天氣"></button><i></i>
+  <button id="theme"></button>
+ </div>
+</div></header>
+<main>
+ <section class="hero" aria-labelledby="title">
+  <div class="wrap">
+   <h1 id="title">全臺天氣比較</h1>
+   <div id="summary"></div>
+  </div>
+ </section>
+ <noscript>請開啟 JavaScript 讀取各地天氣。</noscript>
+ <div class="wrap" id="notice" role="status" hidden><span></span> <button id="retry" class="ed-button">再試一次</button></div>
+ <div class="wrap workspace">
+  <section class="atlas" aria-labelledby="mapTitle">
+   <div class="heading">
+    <h2 id="mapTitle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5l6-3 8 3 6-3v17l-6 3-8-3-6 3zM8 2v17m8-14v17"/></svg>天氣地圖</h2>
+    <label class="select"><select id="metric" aria-label="地圖顯示項目"></select></label>
+   </div>
+   <div class="canvas">
+    <svg id="map" viewBox="0 0 480 500" aria-label="臺灣各縣市地圖，離島另繪。也可從表格選取縣市。"></svg>
+    <div id="tooltip" hidden></div>
+   </div>
+   <div id="legend"></div>
+   <p class="hint">點選地圖或表格中的縣市，比較兩地天氣。</p>
+  </section>
+  <section class="cities" aria-labelledby="citiesTitle">
+   <div class="heading">
+    <h2 id="citiesTitle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20h20M5 16V9m7 7V3m7 13v-5" stroke-width="2.3"/></svg>縣市一覽</h2>
+    <div id="regions" role="group" aria-label="篩選地區"></div>
+   </div>
+   <table id="table">
+    <thead><tr id="fields"></tr></thead>
+    <tbody id="rows"></tbody>
+   </table>
+   <p id="context" class="hint"></p>
+  </section>
+ </div>
+</main>
+<footer class="wrap">
+ <p>每個縣市取一處代表地點，山區與沿海天氣可能不同。資料時間為臺灣時間，每 15 分鐘自動更新。</p>
+ <p>天氣為 <a href="https://open-meteo.com/en/docs">Open-Meteo</a> 模型估算值，經四捨五入及整理（<a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hant">CC BY 4.0</a>）。測站實況與警特報請見<a href="https://www.cwa.gov.tw/">中央氣象署</a>。</p>
+ <details><summary>地圖來源與授權</summary>內政部國土測繪中心 2021 年<a href="https://data.gov.tw/dataset/7442">直轄市、縣市界線</a>（版本未載明），依<a href="https://data.gov.tw/license">政府資料開放授權條款第 1 版</a>釋出。採用 <a href="https://github.com/dkaoster/taiwan-atlas">taiwan-atlas 2021.9.20</a>（<a href="taiwan-atlas-LICENSE.txt">MIT</a>），簡化後重繪，離島位置及比例經調整。</details>
+</footer>
+<dialog id="compare" aria-labelledby="compareTitle">
+ <div class="heading"><h2 id="compareTitle">兩地比較</h2><button id="close" aria-label="關閉比較" autofocus></button></div>
+ <p id="asof"></p>
+ <div class="pair">
+  <label class="select"><select id="first" aria-label="第一個縣市"></select></label>
+  <label class="select"><select id="second" aria-label="第二個縣市"></select></label>
+ </div>
+ <div id="comparison" aria-live="polite"></div>
+ <h3>未來 24 小時氣溫 <small>°C</small></h3>
+ <div id="plot"></div>
+ <details id="hourly"><summary>逐時氣溫預報</summary><table></table></details>
+</dialog>
+</body></html>

@@ -1,0 +1,153 @@
+/* Warm Editorial. Scope these primitives to the part of the app that opts in. */
+[data-editorial] {
+  color-scheme: light dark;
+  --ed-bg: light-dark(#faf8f1, #212121);
+  --ed-panel: light-dark(#f2efe5, #191919);
+  --ed-field: light-dark(#fffdf7, #292929);
+  --ed-code: light-dark(#f3f1e9, #191919);
+  --ed-code-keyword: light-dark(#754878, #e5bde6);
+  --ed-code-function: light-dark(#265682, #a7c8f4);
+  --ed-code-string: light-dark(#225e45, #afd8bc);
+  --ed-code-number: light-dark(#984020, #ffb58a);
+  --ed-code-comment: light-dark(#59625b, #bdbdbd);
+  --ed-ink: light-dark(#202e29, #ececec);
+  --ed-secondary: light-dark(#525f58, #bdbdbd);
+  --ed-rule: light-dark(#d2d4c9, #424242);
+  --ed-outline: light-dark(#7b887e, #888888);
+  --ed-accent: light-dark(#254f40, #b3d4be);
+  --ed-detail: light-dark(#a34829, #ffb58a);
+  --ed-selected: light-dark(#e4ebdf, #303030);
+  --ed-control: light-dark(#254f40, #d4d4d4);
+  --ed-success: light-dark(#215d41, #a2deaf);
+  --ed-warning: light-dark(#7f451e, #ffbb88);
+  --ed-error: light-dark(#983432, #ffadad);
+  --ed-radius-frame: 0px;
+  --ed-radius-control: 4px;
+  --ed-radius-surface: 6px;
+  --ed-radius-max: 8px;
+  --ed-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --ed-mono: Consolas, "SFMono-Regular", "Courier New", monospace;
+  --ed-top: 64px;
+  --ed-width: min(256px, 84vw);
+  --ed-gutter: clamp(24px, 5vw, 72px);
+  --ed-motion: 0ms;
+  color: var(--ed-ink);
+  background-color: var(--ed-bg);
+  font: 400 1rem/1.7 var(--ed-sans);
+}
+[data-editorial][data-theme=light] { color-scheme: light }
+[data-editorial][data-theme=dark] { color-scheme: dark }
+[data-editorial] :where(h1, h2, h3, h4, h5, h6) { font-family: var(--ed-sans); font-weight: 700; line-height: 1.36; text-wrap: balance }
+[data-editorial] :where(h3, h4, h5, h6) { font-weight: 600 }
+[data-editorial] [data-hero-title] { font-weight: 800 }
+[data-editorial] :where(pre, code, kbd, samp) { font-family: var(--ed-mono) }
+[data-editorial] :where(button, input, select, textarea, table, nav) { font-family: var(--ed-sans); font-weight: 500 }
+[data-editorial] :where(img, figure, table, [data-nav-panel]) { border-radius: var(--ed-radius-frame); box-shadow: none }
+[data-editorial] :where(input, button, select, textarea, .ed-button) { border-radius: var(--ed-radius-control); box-shadow: none; transition-duration: var(--ed-motion) }
+[data-editorial] :where(input[type=radio]) { border-radius: 50% }
+[data-editorial] :where(dialog, [role=dialog], [role=menu], .ed-card) { border-radius: var(--ed-radius-surface); box-shadow: none }
+[data-editorial] :where([data-status=pending]) { color: var(--ed-secondary) }
+[data-editorial] :where([data-status=success]) { color: var(--ed-success) }
+[data-editorial] :where([data-status=warning]) { color: var(--ed-warning) }
+[data-editorial] :where([data-status=error]) { color: var(--ed-error) }
+[data-editorial], [data-editorial] :where(*) { scrollbar-color: var(--ed-outline) transparent }
+[data-editorial] :where(:focus-visible) { outline: 2px solid var(--ed-detail); outline-offset: 2px }
+[data-editorial] button.ed-theme {
+  display:inline-grid;place-items:center;width:44px;height:44px;cursor:pointer;
+  background:transparent;color:var(--ed-control);border:0;padding:0;flex:none
+}
+[data-editorial] button.ed-theme:is(:hover,:focus-visible){background:var(--ed-selected)}
+[data-editorial] .ed-button {
+  display: inline-flex; justify-content: center; align-items: center; gap: .65em;
+  box-sizing: border-box; min-height: 44px; padding: .7em 1.25em;
+  border: 1px solid var(--ed-outline); color: var(--ed-control); background: transparent;
+  font: 500 .95rem/1.4 var(--ed-sans); text-decoration: none; cursor: pointer;
+}
+[data-editorial] .ed-button[data-primary] { border-color: var(--ed-accent); background: var(--ed-accent); color: var(--ed-bg) }
+[data-editorial] .ed-button:disabled { opacity: .5; cursor: default }
+[data-editorial] [data-nav-toggle], [data-editorial] [data-nav-edge] {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; flex: none; color: var(--ed-control);
+  border: 0; background: transparent; padding: 0; cursor: pointer;
+}
+[data-editorial] [data-nav-toggle]:is(:hover,:focus-visible) { background: var(--ed-selected) }
+[data-editorial] [data-nav-toggle][aria-expanded=true] .solid { opacity: .36 }
+[data-editorial] [data-nav-toggle][aria-pressed=true] .solid { opacity: 1 }
+[data-editorial] :where([data-nav-toggle] svg, [data-nav-tip]) { pointer-events: none }
+[data-editorial] [data-nav-group] { cursor:pointer; display:flex; align-items:center; gap:8px; min-height:44px; background:transparent; border:0; color:inherit }
+[data-editorial] [data-nav-group][aria-expanded=true] [data-ink=chevron-right] { transform: rotate(90deg) }
+[data-editorial] [data-nav-resize]:not([hidden]) {
+  position:fixed; z-index:44; top:var(--ed-top); bottom:0;
+  left:calc(var(--ed-user-width, var(--ed-width)) - 5px); width:10px;
+  cursor:col-resize; touch-action:none; user-select:none;
+}
+[data-editorial] [data-nav-resize]:is(:hover,:focus-visible,:active)::after {
+  content:""; display:block; width:2px; height:100%; margin:auto; background:var(--ed-control)
+}
+[data-editorial] [data-nav-edge] {
+  border-radius: 0; position: fixed; left: 0; top: calc(50% + var(--ed-top) / 2);
+  transform: translateY(-50%); z-index: 41; width: 32px; height: 100px;
+  justify-content: start; touch-action: pan-y; outline-offset: -3px;
+}
+[data-editorial] [data-nav-edge]::before { content: ""; width: 2px; height: 58px; margin-left: 7px; background: currentColor }
+[data-editorial] [data-nav-panel] {
+  position: fixed; inset: var(--ed-top) auto 0 0; z-index: 43;
+  box-sizing: border-box; width: var(--ed-user-width, var(--ed-width)); overflow: auto; overscroll-behavior: contain;
+  background: var(--ed-panel); color: var(--ed-ink); border-right: 1px solid var(--ed-rule);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+[data-editorial] [data-nav-backdrop] { position: fixed; inset: var(--ed-top) 0 0; z-index: 42; background: rgb(0 0 0 / 16%) }
+[data-editorial] :is([data-nav-panel], [data-nav-edge], [data-nav-backdrop])[hidden] { display: none !important }
+[data-editorial][data-nav-mode=fixed] :is([data-nav-main], [data-nav-footer]) { margin-inline-start: var(--ed-user-width, var(--ed-width)) }
+@media (pointer: coarse) { [data-editorial] [data-nav-edge] { width: 44px } }
+
+/* The wordmark has a real text equivalent and never changes a lesson heading. */
+[data-editorial] .ed-wordmark { position:relative; display:inline-block; vertical-align:middle; white-space:nowrap }
+[data-editorial] .ed-wordmark .ed-word-art { display:none; color:inherit; width:6.9em; height:1.3em; overflow:visible }
+@media screen and (forced-colors:none) {
+  [data-editorial] .ed-wordmark:has(.ed-word-art) > span { position:absolute; inset:0; clip-path:inset(50%) }
+  [data-editorial] .ed-wordmark .ed-word-art { display:block }
+}
+@media (max-width:555px) {
+  [data-editorial] .ed-word-hant { stroke-width:2.25 }
+}
+
+/* B · Keep the underlying control, focus and status semantics intact. */
+[data-editorial] {
+  --ed-wash: url("data:image/svg+xml,%3Csvg%20xmlns=%22http%3A//www.w3.org/2000/svg%22%20viewBox=%220%200%20410%2050%22%20preserveAspectRatio=%22none%22%3E%3Cpath%20d=%22M5%209Q75%207%20128%205L304%204L385%202L372%205L401%205L392%2010L408%2010L400%2016L404%2019L392%2024L407%2026L402%2031L394%2032L402%2036L372%2038L391%2040L185%2044L80%2043L20%2047L30%2044L7%2044L14%2039L2%2037L7%2031L3%2029L11%2025L5%2020L10%2014Z%22/%3E%3Cpath%20opacity=%22.58%22%20d=%22M19%207L114%202L341%202L118%205ZM39%2048L126%2044L404%2040L308%2044ZM6%2019L195%2012L3%2028ZM5%2031L170%2022L6%2039ZM290%2033L409%2019L405%2029Z%22/%3E%3Cpath%20opacity=%22.66%22%20d=%22M14%204L140%202L10%206ZM2%2046L107%2044L19%2048ZM320%2045L400%2041L356%2045Z%22/%3E%3C/svg%3E");
+  --ed-underline: url("data:image/svg+xml,%3Csvg%20xmlns=%22http%3A//www.w3.org/2000/svg%22%20viewBox=%220%200%20124%2011%22%20preserveAspectRatio=%22none%22%3E%3Cpath%20d=%22M1%206Q4%201%2018%202Q82%200%20123%205Q96%204%2056%206Q28%207%2010%209Q4%209%201%206%22/%3E%3Cpath%20opacity=%22.75%22%20d=%22M8%209Q85%203%20119%207Q50%206%208%2010M28%202Q42%200%20115%203L77%202Z%22/%3E%3C/svg%3E");
+  --ed-tick: url("data:image/svg+xml,%3Csvg%20xmlns=%22http%3A//www.w3.org/2000/svg%22%20viewBox=%220%200%2032%2028%22%20preserveAspectRatio=%22none%22%3E%3Cpath%20d=%22M1%2014Q2%2010%205%2010L12%2018Q20%207%2031%201Q20%2012%2013%2025Q10%2026%208%2021ZM14%2018L28%204L21%2013L11%2025Z%22/%3E%3Cpath%20opacity=%22.55%22%20d=%22M2%2016L9%2024L5%2018ZM15%2023L23%2012L18%2018Z%22/%3E%3C/svg%3E");
+  --ed-side: url("data:image/svg+xml,%3Csvg%20xmlns=%22http%3A//www.w3.org/2000/svg%22%20viewBox=%220%200%2011%2064%22%20preserveAspectRatio=%22none%22%3E%3Cpath%20d=%22M4%201Q10%202%208%2011L6%2047L4%2064L3%2049L2%2027Q1%206%204%201Z%22/%3E%3Cpath%20opacity=%22.64%22%20d=%22M9%203L8%2053L10%2014ZM1%209L2%2053L0%2036ZM6%2060L7%2046L7%2057Z%22/%3E%3C/svg%3E");
+}
+[data-editorial] :where([data-ink-ring],.ed-circled) {position:relative; display:inline-block; max-width:100%; overflow-wrap:anywhere}
+[data-editorial] .ed-circled {color:var(--ed-accent); font-weight:700}
+[data-editorial] .ed-circled > svg.ed-ring {
+  position:absolute; inset:-7px -11px; width:calc(100% + 22px); height:calc(100% + 14px);
+  max-width:none; max-height:none; overflow:visible; pointer-events:none; color:var(--ed-accent);
+  fill:currentColor; stroke:none; background:none
+}
+[data-editorial] .ed-circled.ed-letter > svg.ed-ring {inset:-6px; width:calc(100% + 12px); height:calc(100% + 12px)}
+[data-editorial] :is(.ed-underline,.ed-wash,.ed-side) {position:relative; isolation:isolate}
+[data-editorial] :is(.ed-underline,.ed-wash,.ed-side,.ed-tick)::before {
+  content:""; position:absolute; pointer-events:none; background:var(--ed-mark-color,var(--ed-accent));
+  mask:var(--ed-shape) center / 100% 100% no-repeat
+}
+[data-editorial] .ed-underline::before {--ed-shape:var(--ed-underline); inset:auto 0 -7px; height:8px}
+[data-editorial] .ed-wash::before {--ed-shape:var(--ed-wash); inset:6% 0; opacity:.115; z-index:-1}
+[data-editorial] .ed-side {padding-inline-start:16px; --ed-mark-color:var(--ed-detail)}
+[data-editorial] .ed-side::before {--ed-shape:var(--ed-side); inset:3px auto 3px 0; width:8px}
+[data-editorial] .ed-tick {display:inline-block; width:22px; height:20px; flex:none; position:relative}
+[data-editorial] .ed-tick::before {--ed-shape:var(--ed-tick); inset:0}
+@media (forced-colors:active) {
+  [data-editorial] :is(.ed-underline,.ed-circled){text-decoration:underline}
+  [data-editorial] .ed-tick::before {forced-color-adjust:none; background:CanvasText}
+}
+
+/* Stop scroll chaining locally, including on short or empty panels.
+   A separate handle/backdrop must itself be a scroll container. */
+[data-editorial] :is([data-scroll-zone],[role=menu],dialog) {overscroll-behavior:contain}
+[data-editorial] [data-scroll-zone] {overflow:auto; min-height:0}
+[data-editorial] :is([data-nav-resize],[data-nav-backdrop],[data-scroll-stop]) {
+  overflow:hidden; overscroll-behavior:contain; touch-action:pinch-zoom
+}
+[data-editorial] [data-nav-resize] {touch-action:none}
