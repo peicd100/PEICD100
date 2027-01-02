@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW" data-editorial>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>此刻臺灣｜全臺 22 縣市天氣比較</title>
+<meta name="description" content="一頁比較全臺 22 縣市現在的氣溫、體感、降雨機率、濕度與風速，並可選四個縣市對照未來 24 小時。">
+<meta property="og:title" content="此刻臺灣｜全臺 22 縣市天氣比較">
+<meta property="og:description" content="現在哪裡最暖、哪裡最可能下雨，一頁看完。">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_TW">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cstyle%3Epath{fill:%23254f40}circle{fill:%23c65a2e}@media(prefers-color-scheme:dark){path{fill:%23d4d4d4}circle{fill:%23ffb58a}}%3C/style%3E%3Ccircle cx='8' cy='5.5' r='4'/%3E%3Cpath d='M1 11.5Q4.500 9.500 8 11.500T15 11V14Q11.500 15.500 8 14T1 14Z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://api.open-meteo.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&text=%E6%AD%A4%E5%88%BB%E8%87%BA%E7%81%A3&display=swap">
+<link rel="stylesheet" href="editorial.css?v=1">
+<link rel="stylesheet" href="app.css?v=1">
+<script src="appearance.js?v=1"></script>
+<script>const theme = createEditorialTheme({key:'taiwan-weather:appearance'});</script>
+</head>
+<body>
+<a class="skip" href="#main">跳到天氣比較</a>
+<header class="top">
+  <a class="brand" href="./" aria-label="此刻臺灣，回到預設畫面">
+    <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true">
+      <path class="sun" d="M29 12C26 5 15 5 12 12C9 20 17 27 24 24C31 21 31 15 27 11C31 18 26 23 20 23C14 22 12 16 15 12C18 8 25 8 29 12Z"/>
+      <path class="sea" d="M3 30Q10 25 18 29T37 27Q29 33 20 32T3 30ZM9 35Q17 32 24 34T33 33Q25 37 18 36T9 35Z"/>
+    </svg>
+    <span>此刻臺灣</span>
+  </a>
+  <div class="tools">
+    <span id="stamp" class="stamp"></span>
+    <button type="button" id="refresh" class="icon-btn" aria-label="重新取得天氣" title="重新取得天氣"></button>
+    <button type="button" id="appearance"></button>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+  <h1 id="headline" data-hero-title>正在取得 22 縣市的天氣…</h1>
+  <p id="notice" class="notice ed-side" role="status" hidden><span></span> <button type="button" class="ed-button">再試一次</button></p>
+
+  <fieldset class="metrics" id="metrics"><legend class="sr">要比較的項目</legend></fieldset>
+
+  <div class="overview" id="overview">
+    <section class="map-wrap" aria-labelledby="map-title">
+      <h2 id="map-title">各縣市現況</h2>
+      <div class="map" id="map"><span class="sea-name strait" aria-hidden="true">臺灣海峽</span><span class="sea-name pacific" aria-hidden="true">太平洋</span></div>
+      <div class="legend" id="legend" aria-hidden="true"></div>
+    </section>
+    <section class="rank-wrap" aria-labelledby="rank-title">
+      <div class="rank-head">
+        <h2 id="rank-title">排行</h2>
+        <button type="button" id="order" class="text-btn"></button>
+      </div>
+      <p class="rank-note" id="rank-note"></p>
+      <div class="axis" id="axis" aria-hidden="true"></div>
+      <ol class="rank" id="rank"></ol>
+    </section>
+    <p class="readout" id="readout"></p>
+  </div>
+
+  <section class="compare" id="compare" aria-labelledby="compare-title" tabindex="-1">
+    <h2 id="compare-title">並排比較</h2>
+    <div class="picked" id="picked"></div>
+    <p class="sr" id="say" role="status"></p>
+    <div id="compare-body">
+      <h3 id="chart-title"></h3>
+      <div class="chart" id="chart"></div>
+      <div class="scroll-x"><table id="facts" role="table"></table></div>
+      <details id="hours"><summary>看逐時數字</summary><div class="scroll-x"><table id="hour-table"></table></div></details>
+    </div>
+  </section>
+
+  <section class="about" aria-labelledby="about-title">
+    <h2 id="about-title">這些數字怎麼來</h2>
+    <p>資料是 <a href="https://open-meteo.com/">Open-Meteo</a> 整合多國氣象模式算出的估計值，不是測站實測。每個縣市取縣市政府所在地一個點，山區和沿海可能差很多。</p>
+    <p>2027 年 1 月 2 日 17:20 抽比 13 個中央氣象署測站，氣溫平均差 1.2 度，最多差 2.4 度。排行上只差一兩度的縣市，可以當作差不多。天氣狀況和降雨機率來自不同的模式，偶爾會對不上。</p>
+    <p>颱風、豪雨等警特報和正式觀測，請看<a href="https://www.cwa.gov.tw/">中央氣象署</a>。</p>
+  </section>
+</main>
+<footer>天氣資料：<a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a>（<a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hant">CC BY 4.0</a>），數值經四捨五入與換算。</footer>
+<noscript><p class="notice">這個頁面要開啟 JavaScript 才能取得即時天氣。</p></noscript>
+<script src="ink-marks.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
